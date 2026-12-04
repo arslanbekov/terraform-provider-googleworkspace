@@ -7,6 +7,7 @@ import (
 	"context"
 	"fmt"
 	"log"
+	"net/http"
 	"strings"
 	"time"
 
@@ -151,13 +152,14 @@ func resourceGroupMemberCreate(ctx context.Context, d *schema.ResourceData, meta
 
 	member, err := membersService.Insert(groupId, &memberObj).Do()
 
-	if err != nil {
+	alreadyExists := isApiErrorWithCode(err, http.StatusConflict)
+	if err != nil && !alreadyExists {
 		return diag.FromErr(err)
 	}
 
 	// This might seem redundant (and it is) but the API will sometimes return an empty member ID, which breaks things
 	// If Insert returns an empty member ID, fetch by email to get the ID
-	if member.Id == "" {
+	if alreadyExists || member.Id == "" {
 		member, err = membersService.Get(groupId, email).Do()
 		if err != nil {
 			return diag.FromErr(err)
