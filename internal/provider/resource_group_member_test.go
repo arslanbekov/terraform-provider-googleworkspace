@@ -4,15 +4,67 @@
 package googleworkspace
 
 import (
+	"context"
 	"fmt"
+	"io"
+	"net/http"
 	"os"
 	"strings"
 	"testing"
 
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/acctest"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/resource"
+	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/terraform"
 )
+
+type roundTripFunc func(*http.Request) (*http.Response, error)
+
+func (f roundTripFunc) RoundTrip(req *http.Request) (*http.Response, error) {
+	return f(req)
+}
+
+func TestResourceGroupMemberCreate_adoptsMemberThatAlreadyExists(t *testing.T) {
+	const membersPath = "/admin/directory/v1/groups/group-1/members"
+	const member = `{"id":"member-1","email":"jane.doe@example.com","role":"MEMBER","type":"USER",` +
+		`"delivery_settings":"ALL_MAIL","etag":"\"etag-1\""}`
+
+	respond := func(req *http.Request, status int, body string) (*http.Response, error) {
+		return &http.Response{
+			StatusCode: status,
+			Header:     http.Header{"Content-Type": []string{"application/json"}},
+			Body:       io.NopCloser(strings.NewReader(body)),
+			Request:    req,
+		}, nil
+	}
+
+	client := &apiClient{client: &http.Client{Transport: roundTripFunc(func(req *http.Request) (*http.Response, error) {
+		switch {
+		case req.Method == http.MethodPost && req.URL.Path == membersPath:
+			return respond(req, http.StatusConflict, `{"error":{"code":409,"message":"Member already exists."}}`)
+		case req.Method == http.MethodGet && req.Header.Get("If-None-Match") == `"etag-1"`:
+			return respond(req, http.StatusNotModified, "")
+		case req.Method == http.MethodGet && req.URL.Path == membersPath+"/jane.doe@example.com",
+			req.Method == http.MethodGet && req.URL.Path == membersPath+"/member-1":
+			return respond(req, http.StatusOK, member)
+		}
+		return respond(req, http.StatusNotFound, `{"error":{"code":404,"message":"unexpected request"}}`)
+	})}}
+
+	d := schema.TestResourceDataRaw(t, resourceGroupMember().Schema, map[string]interface{}{
+		"group_id": "group-1",
+		"email":    "jane.doe@example.com",
+	})
+
+	diags := resourceGroupMemberCreate(context.Background(), d, client)
+
+	if diags.HasError() {
+		t.Fatalf("expected the existing member to be adopted, got: %v", diags)
+	}
+	if got, want := d.Id(), "groups/group-1/members/member-1"; got != want {
+		t.Fatalf("expected ID %q, got %q", want, got)
+	}
+}
 
 func TestAccResourceGroupMember_basic(t *testing.T) {
 	t.Parallel()
