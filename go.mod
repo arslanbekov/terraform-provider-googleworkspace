@@ -10,7 +10,7 @@ require (
 	github.com/hashicorp/terraform-plugin-sdk/v2 v2.41.1
 	github.com/mitchellh/go-homedir v1.1.0
 	golang.org/x/oauth2 v0.38.0
-	google.golang.org/api v0.317.0
+	google.golang.org/api v0.318.0
 )
 
 require (
