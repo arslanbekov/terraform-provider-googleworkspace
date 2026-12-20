@@ -23,7 +23,9 @@ jobs:
           fetch-depth: 0
       - uses: actions/setup-go@v7
         with:
-          go-version-file: 'go.mod'
+          # Build releases with the latest Go release so binaries carry current
+          # standard library security fixes. go.mod only sets the minimum version.
+          go-version: stable
           cache: true
       - name: Import GPG key
         uses: crazy-max/ghaction-import-gpg@v7

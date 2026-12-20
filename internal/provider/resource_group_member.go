@@ -123,7 +123,7 @@ func resourceGroupMember() *schema.Resource {
 	}
 }
 
-func resourceGroupMemberCreate(ctx context.Context, d *schema.ResourceData, meta interface{}) diag.Diagnostics {
+func resourceGroupMemberCreate(ctx context.Context, d *schema.ResourceData, meta any) diag.Diagnostics {
 	var diags diag.Diagnostics
 
 	// use the meta value to retrieve your client from the provider configure method
@@ -207,7 +207,7 @@ func resourceGroupMemberCreate(ctx context.Context, d *schema.ResourceData, meta
 	return resourceGroupMemberRead(ctx, d, meta)
 }
 
-func resourceGroupMemberRead(ctx context.Context, d *schema.ResourceData, meta interface{}) diag.Diagnostics {
+func resourceGroupMemberRead(ctx context.Context, d *schema.ResourceData, meta any) diag.Diagnostics {
 	var diags diag.Diagnostics
 
 	// use the meta value to retrieve your client from the provider configure method
@@ -244,7 +244,7 @@ func resourceGroupMemberRead(ctx context.Context, d *schema.ResourceData, meta i
 	return diags
 }
 
-func resourceGroupMemberUpdate(ctx context.Context, d *schema.ResourceData, meta interface{}) diag.Diagnostics {
+func resourceGroupMemberUpdate(ctx context.Context, d *schema.ResourceData, meta any) diag.Diagnostics {
 	var diags diag.Diagnostics
 
 	// use the meta value to retrieve your client from the provider configure method
@@ -328,7 +328,7 @@ func resourceGroupMemberUpdate(ctx context.Context, d *schema.ResourceData, meta
 	return resourceGroupMemberRead(ctx, d, meta)
 }
 
-func resourceGroupMemberDelete(ctx context.Context, d *schema.ResourceData, meta interface{}) diag.Diagnostics {
+func resourceGroupMemberDelete(ctx context.Context, d *schema.ResourceData, meta any) diag.Diagnostics {
 	var diags diag.Diagnostics
 
 	// use the meta value to retrieve your client from the provider configure method
@@ -359,7 +359,7 @@ func resourceGroupMemberDelete(ctx context.Context, d *schema.ResourceData, meta
 	return diags
 }
 
-func resourceGroupMemberImport(ctx context.Context, d *schema.ResourceData, meta interface{}) ([]*schema.ResourceData, error) {
+func resourceGroupMemberImport(ctx context.Context, d *schema.ResourceData, meta any) ([]*schema.ResourceData, error) {
 	parts := strings.Split(d.Id(), "/")
 
 	// id is of format "groups/<group_id>/members/<member_id>"

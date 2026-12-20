@@ -21,7 +21,7 @@ func TestAccResourceGroupSettings_basic(t *testing.T) {
 		t.Skip("GOOGLEWORKSPACE_DOMAIN needs to be set to run this test")
 	}
 
-	testGroupVals := map[string]interface{}{
+	testGroupVals := map[string]any{
 		"domainName": domainName,
 		"email":      fmt.Sprintf("tf-test-%s", acctest.RandString(10)),
 	}
@@ -51,7 +51,7 @@ func TestAccResourceGroupSettings_full(t *testing.T) {
 		t.Skip("GOOGLEWORKSPACE_DOMAIN needs to be set to run this test")
 	}
 
-	testGroupVals := map[string]interface{}{
+	testGroupVals := map[string]any{
 		"domainName": domainName,
 		"email":      fmt.Sprintf("tf-test-%s", acctest.RandString(10)),
 	}
@@ -89,7 +89,7 @@ func TestAccResourceGroupSettings_archive(t *testing.T) {
 		t.Skip("GOOGLEWORKSPACE_DOMAIN needs to be set to run this test")
 	}
 
-	testGroupVals := map[string]interface{}{
+	testGroupVals := map[string]any{
 		"domainName": domainName,
 		"email":      fmt.Sprintf("tf-test-%s", acctest.RandString(10)),
 	}
@@ -137,7 +137,7 @@ func TestAccResourceGroupSettings_undocumented(t *testing.T) {
 		t.Skip("GOOGLEWORKSPACE_DOMAIN needs to be set to run this test")
 	}
 
-	testGroupVals := map[string]interface{}{
+	testGroupVals := map[string]any{
 		"domainName": domainName,
 		"email":      fmt.Sprintf("tf-test-%s", acctest.RandString(10)),
 	}
@@ -158,7 +158,7 @@ func TestAccResourceGroupSettings_undocumented(t *testing.T) {
 	})
 }
 
-func testAccResourceGroupSettings_basic(testGroupVals map[string]interface{}) string {
+func testAccResourceGroupSettings_basic(testGroupVals map[string]any) string {
 	return Nprintf(`
 resource "googleworkspace_group" "my-group" {
   email = "%{email}@%{domainName}"
@@ -170,7 +170,7 @@ resource "googleworkspace_group_settings" "my-group-settings" {
 `, testGroupVals)
 }
 
-func testAccResourceGroupSettings_full(testGroupVals map[string]interface{}) string {
+func testAccResourceGroupSettings_full(testGroupVals map[string]any) string {
 	return Nprintf(`
 resource "googleworkspace_group" "my-group" {
   email = "%{email}@%{domainName}"
@@ -216,7 +216,7 @@ resource "googleworkspace_group_settings" "my-group-settings" {
 `, testGroupVals)
 }
 
-func testAccResourceGroupSettings_fullUpdate(testGroupVals map[string]interface{}) string {
+func testAccResourceGroupSettings_fullUpdate(testGroupVals map[string]any) string {
 	return Nprintf(`
 resource "googleworkspace_group" "my-group" {
   email = "%{email}@%{domainName}"
@@ -257,7 +257,7 @@ resource "googleworkspace_group_settings" "my-group-settings" {
 `, testGroupVals)
 }
 
-func testAccResourceGroupSettings_archived(testGroupVals map[string]interface{}) string {
+func testAccResourceGroupSettings_archived(testGroupVals map[string]any) string {
 	return Nprintf(`
 resource "googleworkspace_group" "my-group" {
   email = "%{email}@%{domainName}"
@@ -276,7 +276,7 @@ resource "googleworkspace_group_settings" "my-group-settings" {
 `, testGroupVals)
 }
 
-func testAccResourceGroupSettings_unarchived(testGroupVals map[string]interface{}) string {
+func testAccResourceGroupSettings_unarchived(testGroupVals map[string]any) string {
 	return Nprintf(`
 resource "googleworkspace_group" "my-group" {
   email = "%{email}@%{domainName}"
@@ -290,7 +290,7 @@ resource "googleworkspace_group_settings" "my-group-settings" {
 `, testGroupVals)
 }
 
-func testAccResourceGroupSettings_archiveOnly(testGroupVals map[string]interface{}) string {
+func testAccResourceGroupSettings_archiveOnly(testGroupVals map[string]any) string {
 	return Nprintf(`
 resource "googleworkspace_group" "my-group" {
   email = "%{email}@%{domainName}"
@@ -310,7 +310,7 @@ resource "googleworkspace_group_settings" "my-group-settings" {
 `, testGroupVals)
 }
 
-func testAccResourceGroupSettings_undocumented(testGroupVals map[string]interface{}) string {
+func testAccResourceGroupSettings_undocumented(testGroupVals map[string]any) string {
 	return Nprintf(`
 resource "googleworkspace_group" "my-group" {
   email = "%{email}@%{domainName}"

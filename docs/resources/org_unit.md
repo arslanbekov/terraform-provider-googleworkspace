@@ -32,7 +32,7 @@ resource "googleworkspace_org_unit" "org" {
 
 ### Optional
 
-- `block_inheritance` (Boolean) Defaults to `false`. Determines if a sub-organizational unit can inherit the settings of the parent organization. False means a sub-organizational unit inherits the settings of the nearest parent organizational unit. For more information on inheritance and users in an organization structure, see the [administration help center](https://support.google.com/a/answer/4352075).
+- `block_inheritance` (Boolean, Deprecated) Defaults to `false`. The Directory API ignores this field. Determines if a sub-organizational unit can inherit the settings of the parent organization. False means a sub-organizational unit inherits the settings of the nearest parent organizational unit. For more information on inheritance and users in an organization structure, see the [administration help center](https://support.google.com/a/answer/4352075).
 - `description` (String) Description of the organizational unit.
 - `parent_org_unit_id` (String) The unique ID of the parent organizational unit.
 - `parent_org_unit_path` (String) The organizational unit's parent path. For example, /corp/sales is the parent path for /corp/sales/sales_support organizational unit.
@@ -47,6 +47,8 @@ resource "googleworkspace_org_unit" "org" {
 ## Import
 
 Import is supported using the following syntax:
+
+The [`terraform import` command](https://developer.hashicorp.com/terraform/cli/commands/import) can be used, for example:
 
 ```shell
 # Copyright (c) HashiCorp, Inc.

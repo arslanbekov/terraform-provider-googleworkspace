@@ -21,7 +21,7 @@ func TestAccDataSourceUser_withId(t *testing.T) {
 		t.Skip("GOOGLEWORKSPACE_DOMAIN needs to be set to run this test")
 	}
 
-	testUserVals := map[string]interface{}{
+	testUserVals := map[string]any{
 		"domainName": domainName,
 		"userEmail":  fmt.Sprintf("tf-test-%s", acctest.RandString(10)),
 		"password":   acctest.RandString(10),
@@ -57,7 +57,7 @@ func TestAccDataSourceUser_withEmail(t *testing.T) {
 		t.Skip("GOOGLEWORKSPACE_DOMAIN needs to be set to run this test")
 	}
 
-	testUserVals := map[string]interface{}{
+	testUserVals := map[string]any{
 		"domainName": domainName,
 		"userEmail":  fmt.Sprintf("tf-test-%s", acctest.RandString(10)),
 		"password":   acctest.RandString(10),
@@ -84,7 +84,7 @@ func TestAccDataSourceUser_withEmail(t *testing.T) {
 	})
 }
 
-func testAccDataSourceUser_withId(testUserVals map[string]interface{}) string {
+func testAccDataSourceUser_withId(testUserVals map[string]any) string {
 	return Nprintf(`
 resource "googleworkspace_user" "my-new-user" {
   primary_email = "%{userEmail}@%{domainName}"
@@ -102,7 +102,7 @@ data "googleworkspace_user" "my-new-user" {
 `, testUserVals)
 }
 
-func testAccDataSourceUser_withEmail(testUserVals map[string]interface{}) string {
+func testAccDataSourceUser_withEmail(testUserVals map[string]any) string {
 	return Nprintf(`
 resource "googleworkspace_user" "my-new-user" {
   primary_email = "%{userEmail}@%{domainName}"

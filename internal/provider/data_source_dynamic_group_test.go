@@ -18,7 +18,7 @@ func TestAccDataSourceDynamicGroup_withId(t *testing.T) {
 		t.Skip("GOOGLEWORKSPACE_DOMAIN needs to be set to run this test")
 	}
 
-	testDynamicGroupVals := map[string]interface{}{
+	testDynamicGroupVals := map[string]any{
 		"domainName": domainName,
 		"email":      fmt.Sprintf("tf-test-%s", acctest.RandString(10)),
 		"query":      "user.organizations.exists(org, org.department=='engineering')",
@@ -50,7 +50,7 @@ func TestAccDataSourceDynamicGroup_withEmail(t *testing.T) {
 		t.Skip("GOOGLEWORKSPACE_DOMAIN needs to be set to run this test")
 	}
 
-	testDynamicGroupVals := map[string]interface{}{
+	testDynamicGroupVals := map[string]any{
 		"domainName": domainName,
 		"email":      fmt.Sprintf("tf-test-%s", acctest.RandString(10)),
 		"query":      "user.organizations.exists(org, org.department=='engineering')",
@@ -73,7 +73,7 @@ func TestAccDataSourceDynamicGroup_withEmail(t *testing.T) {
 	})
 }
 
-func testAccDataSourceDynamicGroup_withId(testDynamicGroupVals map[string]interface{}) string {
+func testAccDataSourceDynamicGroup_withId(testDynamicGroupVals map[string]any) string {
 	return Nprintf(`
 resource "googleworkspace_dynamic_group" "my-new-dynamic-group" {
   email = "%{email}@%{domainName}"
@@ -86,7 +86,7 @@ data "googleworkspace_dynamic_group" "my-new-dynamic-group" {
 `, testDynamicGroupVals)
 }
 
-func testAccDataSourceDynamicGroup_withEmail(testDynamicGroupVals map[string]interface{}) string {
+func testAccDataSourceDynamicGroup_withEmail(testDynamicGroupVals map[string]any) string {
 	return Nprintf(`
 resource "googleworkspace_dynamic_group" "my-new-dynamic-group" {
   email = "%{email}@%{domainName}"

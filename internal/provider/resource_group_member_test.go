@@ -51,7 +51,7 @@ func TestResourceGroupMemberCreate_adoptsMemberThatAlreadyExists(t *testing.T) {
 		return respond(req, http.StatusNotFound, `{"error":{"code":404,"message":"unexpected request"}}`)
 	})}}
 
-	d := schema.TestResourceDataRaw(t, resourceGroupMember().Schema, map[string]interface{}{
+	d := schema.TestResourceDataRaw(t, resourceGroupMember().Schema, map[string]any{
 		"group_id": "group-1",
 		"email":    "jane.doe@example.com",
 	})
@@ -75,7 +75,7 @@ func TestAccResourceGroupMember_basic(t *testing.T) {
 		t.Skip("GOOGLEWORKSPACE_DOMAIN needs to be set to run this test")
 	}
 
-	testGroupVals := map[string]interface{}{
+	testGroupVals := map[string]any{
 		"domainName": domainName,
 		"userEmail":  fmt.Sprintf("tf-test-%s", acctest.RandString(10)),
 		"groupEmail": fmt.Sprintf("tf-test-%s", acctest.RandString(10)),
@@ -111,7 +111,7 @@ func TestAccResourceGroupMember_full(t *testing.T) {
 		t.Skip("GOOGLEWORKSPACE_DOMAIN needs to be set to run this test")
 	}
 
-	testGroupVals := map[string]interface{}{
+	testGroupVals := map[string]any{
 		"domainName": domainName,
 		"userEmail":  fmt.Sprintf("tf-test-%s", acctest.RandString(10)),
 		"groupEmail": fmt.Sprintf("tf-test-%s", acctest.RandString(10)),
@@ -185,7 +185,7 @@ func testAccResourceGroupMemberExists(resource string) resource.TestCheckFunc {
 	}
 }
 
-func testAccResourceGroupMember_basic(testGroupVals map[string]interface{}) string {
+func testAccResourceGroupMember_basic(testGroupVals map[string]any) string {
 	return Nprintf(`
 resource "googleworkspace_group" "my-group" {
   email = "%{groupEmail}@%{domainName}"
@@ -208,7 +208,7 @@ resource "googleworkspace_group_member" "my-group-member" {
 `, testGroupVals)
 }
 
-func testAccResourceGroupMember_full(testGroupVals map[string]interface{}) string {
+func testAccResourceGroupMember_full(testGroupVals map[string]any) string {
 	return Nprintf(`
 resource "googleworkspace_group" "my-group" {
   email = "%{groupEmail}@%{domainName}"
@@ -235,7 +235,7 @@ resource "googleworkspace_group_member" "my-group-member" {
 `, testGroupVals)
 }
 
-func testAccResourceGroupMember_fullUpdate(testGroupVals map[string]interface{}) string {
+func testAccResourceGroupMember_fullUpdate(testGroupVals map[string]any) string {
 	return Nprintf(`
 resource "googleworkspace_group" "my-group" {
   email = "%{groupEmail}@%{domainName}"

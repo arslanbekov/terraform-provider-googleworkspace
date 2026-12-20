@@ -31,6 +31,6 @@ func dataSourceGroupMembers() *schema.Resource {
 	}
 }
 
-func dataSourceGroupMembersRead(ctx context.Context, d *schema.ResourceData, meta interface{}) diag.Diagnostics {
+func dataSourceGroupMembersRead(ctx context.Context, d *schema.ResourceData, meta any) diag.Diagnostics {
 	return resourceGroupMembersRead(ctx, d, meta)
 }

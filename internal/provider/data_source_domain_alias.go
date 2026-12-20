@@ -25,7 +25,7 @@ func dataSourceDomainAlias() *schema.Resource {
 	}
 }
 
-func dataSourceDomainAliasRead(ctx context.Context, d *schema.ResourceData, meta interface{}) diag.Diagnostics {
+func dataSourceDomainAliasRead(ctx context.Context, d *schema.ResourceData, meta any) diag.Diagnostics {
 	d.SetId(d.Get("domain_alias_name").(string))
 	return resourceDomainAliasRead(ctx, d, meta)
 }

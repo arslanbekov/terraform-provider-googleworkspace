@@ -4,12 +4,10 @@
 package main
 
 import (
-	"context"
 	"flag"
-	"log"
 
+	"github.com/arslanbekov/terraform-provider-googleworkspace/internal/provider"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/plugin"
-	"github.com/hashicorp/terraform-provider-googleworkspace/internal/provider"
 )
 
 // Run "go generate" to format example terraform files and generate the docs for the registry/website
@@ -20,16 +18,10 @@ import (
 
 // Run the docs generation tool, check its repository for more information on how it works and how docs
 // can be customized.
-//go:generate go run github.com/hashicorp/terraform-plugin-docs/cmd/tfplugindocs
+//go:generate go tool tfplugindocs generate --provider-name terraform-provider-googleworkspace
 
-var (
-	// these will be set by the goreleaser configuration
-	// to appropriate values for the compiled binary
-	version string = "dev"
-
-	// goreleaser can also pass the specific commit if you want
-	// commit  string = ""
-)
+// version is set by goreleaser to the release version.
+var version string = "dev"
 
 func main() {
 	var debugMode bool
@@ -37,15 +29,9 @@ func main() {
 	flag.BoolVar(&debugMode, "debug", false, "set to true to run the provider with support for debuggers like delve")
 	flag.Parse()
 
-	opts := &plugin.ServeOpts{ProviderFunc: googleworkspace.New(version)}
-
-	if debugMode {
-		err := plugin.Debug(context.Background(), "registry.terraform.io/hashicorp/googleworkspace", opts)
-		if err != nil {
-			log.Fatal(err.Error())
-		}
-		return
-	}
-
-	plugin.Serve(opts)
+	plugin.Serve(&plugin.ServeOpts{
+		ProviderFunc: googleworkspace.New(version),
+		ProviderAddr: "registry.terraform.io/arslanbekov/googleworkspace",
+		Debug:        debugMode,
+	})
 }

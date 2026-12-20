@@ -6,8 +6,8 @@ package googleworkspace
 import (
 	"context"
 	"fmt"
-	"io/ioutil"
 	"os"
+	"strings"
 	"testing"
 
 	"github.com/hashicorp/terraform-plugin-sdk/v2/diag"
@@ -30,7 +30,7 @@ func TestConfigLoadAndValidate_credsInvalidJSON(t *testing.T) {
 }
 
 func TestConfigLoadAndValidate_credsJSON(t *testing.T) {
-	contents, err := ioutil.ReadFile(testFakeCredentialsPath)
+	contents, err := os.ReadFile(testFakeCredentialsPath)
 	if err != nil {
 		t.Fatalf("error: %v", err)
 	}
@@ -62,7 +62,7 @@ func TestConfigLoadAndValidate_credsFromFile(t *testing.T) {
 
 func TestAccConfigLoadAndValidate_credsFromEnv(t *testing.T) {
 	if os.Getenv("TF_ACC") == "" {
-		t.Skip(fmt.Sprintf("Network access not allowed; use TF_ACC=1 to enable"))
+		t.Skip("Network access not allowed; use TF_ACC=1 to enable")
 	}
 
 	testAccPreCheck(t)
@@ -138,7 +138,7 @@ func TestConfigLoadAndValidate_accessTokenInvalid(t *testing.T) {
 
 func TestConfigLoadAndValidate_accessToken(t *testing.T) {
 	if os.Getenv("TF_ACC") == "" {
-		t.Skip(fmt.Sprintf("Network access not allowed; use TF_ACC=1 to enable"))
+		t.Skip("Network access not allowed; use TF_ACC=1 to enable")
 	}
 
 	testAccPreCheck(t)
@@ -195,7 +195,7 @@ func TestConfigLoadAndValidate_accessToken(t *testing.T) {
 // The provider will then only need to be configured with the customer ID and an access token for that service account
 func TestConfigLoadAndValidate_accessTokenOnly(t *testing.T) {
 	if os.Getenv("TF_ACC") == "" {
-		t.Skip(fmt.Sprintf("Network access not allowed; use TF_ACC=1 to enable"))
+		t.Skip("Network access not allowed; use TF_ACC=1 to enable")
 	}
 
 	testAccPreCheck(t)
@@ -214,7 +214,7 @@ func TestConfigLoadAndValidate_accessTokenOnly(t *testing.T) {
 		Scopes: []string{"https://www.googleapis.com/auth/admin.directory.group"},
 	}
 
-	creds, err := googleoauth.CredentialsFromJSONWithParams(context.Background(), []byte(contents), credParams)
+	creds, err := credentialsFromJSON(context.Background(), []byte(contents), credParams)
 	if err != nil {
 		t.Fatalf("could not get oauth2 credentials: %s", err.Error())
 	}
@@ -276,4 +276,31 @@ func checkValidCredsGroupAdmin(config *apiClient) diag.Diagnostics {
 	}
 
 	return diags
+}
+
+func TestCredentialsFromJSON_typeCheck(t *testing.T) {
+	contents, err := os.ReadFile(testFakeCredentialsPath)
+	if err != nil {
+		t.Fatalf("error: %v", err)
+	}
+	if _, err := credentialsFromJSON(context.Background(), contents, googleoauth.CredentialsParams{}); err != nil {
+		t.Fatalf("expected a service_account key to be accepted, got: %v", err)
+	}
+
+	const secret = "do-not-leak-me"
+	for name, input := range map[string]string{
+		"unknown type": `{"type": "gdch_service_account", "private_key": "` + secret + `"}`,
+		"missing type": `{"private_key": "` + secret + `"}`,
+		"invalid json": `{"private_key": "` + secret + `"`,
+	} {
+		t.Run(name, func(t *testing.T) {
+			_, err := credentialsFromJSON(context.Background(), []byte(input), googleoauth.CredentialsParams{})
+			if err == nil {
+				t.Fatal("expected an error")
+			}
+			if strings.Contains(err.Error(), secret) {
+				t.Fatalf("error leaks the credentials contents: %v", err)
+			}
+		})
+	}
 }

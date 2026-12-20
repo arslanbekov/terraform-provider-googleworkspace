@@ -67,7 +67,7 @@ func resourceDomainAlias() *schema.Resource {
 	}
 }
 
-func resourceDomainAliasCreate(ctx context.Context, d *schema.ResourceData, meta interface{}) diag.Diagnostics {
+func resourceDomainAliasCreate(ctx context.Context, d *schema.ResourceData, meta any) diag.Diagnostics {
 	var diags diag.Diagnostics
 
 	// use the meta value to retrieve your client from the provider configure method
@@ -104,7 +104,7 @@ func resourceDomainAliasCreate(ctx context.Context, d *schema.ResourceData, meta
 	return resourceDomainAliasRead(ctx, d, meta)
 }
 
-func resourceDomainAliasRead(ctx context.Context, d *schema.ResourceData, meta interface{}) diag.Diagnostics {
+func resourceDomainAliasRead(ctx context.Context, d *schema.ResourceData, meta any) diag.Diagnostics {
 	var diags diag.Diagnostics
 
 	// use the meta value to retrieve your client from the provider configure method
@@ -147,7 +147,7 @@ func resourceDomainAliasRead(ctx context.Context, d *schema.ResourceData, meta i
 	return diags
 }
 
-func resourceDomainAliasDelete(ctx context.Context, d *schema.ResourceData, meta interface{}) diag.Diagnostics {
+func resourceDomainAliasDelete(ctx context.Context, d *schema.ResourceData, meta any) diag.Diagnostics {
 	var diags diag.Diagnostics
 
 	// use the meta value to retrieve your client from the provider configure method

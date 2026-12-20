@@ -29,12 +29,12 @@ func diffSuppressEmails(k, old, new string, d *schema.ResourceData) bool {
 	// User aliases and other alternate emails (added by Google and denoted by no `type`),
 	// are auto-added to the email list, even if it's not configured that way.
 	// Only show a diff if the other emails differ.
-	subsetEmails := []interface{}{}
+	subsetEmails := []any{}
 
-	aliases := listOfInterfacestoStrings(d.Get("aliases").([]interface{}))
+	aliases := listOfInterfacestoStrings(d.Get("aliases").([]any))
 
-	for _, se := range stateEmails.([]interface{}) {
-		email := se.(map[string]interface{})
+	for _, se := range stateEmails.([]any) {
+		email := se.(map[string]any)
 		emailAddress := email["address"].(string)
 		emailType := email["type"].(string)
 
@@ -45,7 +45,7 @@ func diffSuppressEmails(k, old, new string, d *schema.ResourceData) bool {
 		subsetEmails = append(subsetEmails, se)
 	}
 
-	return reflect.DeepEqual(subsetEmails, configEmails.([]interface{}))
+	return reflect.DeepEqual(subsetEmails, configEmails.([]any))
 }
 
 func diffSuppressAliases(k, old, new string, d *schema.ResourceData) bool {
@@ -53,8 +53,8 @@ func diffSuppressAliases(k, old, new string, d *schema.ResourceData) bool {
 	stateAliases, configAliases := d.GetChange("aliases")
 
 	// Convert to string lists
-	stateList := listOfInterfacestoStrings(stateAliases.([]interface{}))
-	configList := listOfInterfacestoStrings(configAliases.([]interface{}))
+	stateList := listOfInterfacestoStrings(stateAliases.([]any))
+	configList := listOfInterfacestoStrings(configAliases.([]any))
 
 	// Sort both lists to ignore order differences
 	sort.Strings(stateList)
@@ -76,8 +76,8 @@ func diffSuppressAliases(k, old, new string, d *schema.ResourceData) bool {
 
 func diffSuppressCustomSchemas(_, _, _ string, d *schema.ResourceData) bool {
 	old, new := d.GetChange("custom_schemas")
-	customSchemasOld := old.([]interface{})
-	customSchemasNew := new.([]interface{})
+	customSchemasOld := old.([]any)
+	customSchemasNew := new.([]any)
 
 	// transform the blocks
 	//
@@ -116,15 +116,15 @@ func diffSuppressCustomSchemas(_, _, _ string, d *schema.ResourceData) bool {
 	return reflect.DeepEqual(oldMap, newMap)
 }
 
-func transformCustomSchemasTo2DMap(customSchemas []interface{}) map[string]map[string]string {
+func transformCustomSchemasTo2DMap(customSchemas []any) map[string]map[string]string {
 	result := make(map[string]map[string]string)
 	for _, schema := range customSchemas {
-		s := schema.(map[string]interface{})
+		s := schema.(map[string]any)
 		schemaValues := make(map[string]string)
-		for k, v := range s["schema_values"].(map[string]interface{}) {
+		for k, v := range s["schema_values"].(map[string]any) {
 			// ensure if field is list that it is sorted for comparison
 			// google stores unordered multi-value fields
-			var list []interface{}
+			var list []any
 			if err := json.Unmarshal([]byte(v.(string)), &list); err == nil {
 				sorted := sortListOfInterfaces(list)
 				encoded, err := json.Marshal(sorted)
@@ -1101,7 +1101,7 @@ func resourceUser() *schema.Resource {
 	}
 }
 
-func resourceUserCreate(ctx context.Context, d *schema.ResourceData, meta interface{}) diag.Diagnostics {
+func resourceUserCreate(ctx context.Context, d *schema.ResourceData, meta any) diag.Diagnostics {
 	var diags diag.Diagnostics
 
 	// use the meta value to retrieve your client from the provider configure method
@@ -1110,7 +1110,7 @@ func resourceUserCreate(ctx context.Context, d *schema.ResourceData, meta interf
 	if d.Get("password").(string) == "" {
 		diags = append(diags, diag.Diagnostic{
 			Severity: diag.Error,
-			Summary:  fmt.Sprintf("Password is required when creating a new user"),
+			Summary:  "Password is required when creating a new user",
 		})
 
 		return diags
@@ -1159,13 +1159,13 @@ func resourceUserCreate(ctx context.Context, d *schema.ResourceData, meta interf
 		ForceSendFields: []string{"IncludeInGlobalAddressList"},
 	}
 
-	if len(d.Get("custom_schemas").([]interface{})) > 0 {
+	if len(d.Get("custom_schemas").([]any)) > 0 {
 		diags = validateCustomSchemas(d, client)
 		if diags.HasError() {
 			return diags
 		}
 
-		customSchemas, diags := expandCustomSchemaValues(d.Get("custom_schemas").([]interface{}))
+		customSchemas, diags := expandCustomSchemaValues(d.Get("custom_schemas").([]any))
 		if diags.HasError() {
 			return diags
 		}
@@ -1223,7 +1223,7 @@ func resourceUserCreate(ctx context.Context, d *schema.ResourceData, meta interf
 	return resourceUserRead(ctx, d, meta)
 }
 
-func resourceUserRead(ctx context.Context, d *schema.ResourceData, meta interface{}) diag.Diagnostics {
+func resourceUserRead(ctx context.Context, d *schema.ResourceData, meta any) diag.Diagnostics {
 	var diags diag.Diagnostics
 
 	// use the meta value to retrieve your client from the provider configure method
@@ -1256,7 +1256,7 @@ func resourceUserRead(ctx context.Context, d *schema.ResourceData, meta interfac
 		return diags
 	}
 
-	customSchemas := []map[string]interface{}{}
+	customSchemas := []map[string]any{}
 	if len(user.CustomSchemas) > 0 {
 		customSchemas, diags = flattenCustomSchemas(user.CustomSchemas, client)
 		if diags.HasError() {
@@ -1269,10 +1269,10 @@ func resourceUserRead(ctx context.Context, d *schema.ResourceData, meta interfac
 		// perpetual drift when a user moves between org units.
 		if configSchemas, ok := d.GetOk("custom_schemas"); ok {
 			managedNames := map[string]bool{}
-			for _, cs := range configSchemas.([]interface{}) {
-				managedNames[cs.(map[string]interface{})["schema_name"].(string)] = true
+			for _, cs := range configSchemas.([]any) {
+				managedNames[cs.(map[string]any)["schema_name"].(string)] = true
 			}
-			filtered := make([]map[string]interface{}, 0, len(customSchemas))
+			filtered := make([]map[string]any, 0, len(customSchemas))
 			for _, cs := range customSchemas {
 				if managedNames[cs["schema_name"].(string)] {
 					filtered = append(filtered, cs)
@@ -1333,7 +1333,7 @@ func resourceUserRead(ctx context.Context, d *schema.ResourceData, meta interfac
 	return diags
 }
 
-func resourceUserUpdate(ctx context.Context, d *schema.ResourceData, meta interface{}) diag.Diagnostics {
+func resourceUserUpdate(ctx context.Context, d *schema.ResourceData, meta any) diag.Diagnostics {
 	var diags diag.Diagnostics
 
 	// use the meta value to retrieve your client from the provider configure method
@@ -1358,7 +1358,7 @@ func resourceUserUpdate(ctx context.Context, d *schema.ResourceData, meta interf
 	// Strings
 
 	if d.HasChange("primary_email") {
-		if d.IsNewResource() == false {
+		if !d.IsNewResource() {
 			emailupdate := directory.User{
 				PrimaryEmail: primaryEmail,
 			}
@@ -1508,13 +1508,13 @@ func resourceUserUpdate(ctx context.Context, d *schema.ResourceData, meta interf
 	}
 
 	if d.HasChange("custom_schemas") {
-		if len(d.Get("custom_schemas").([]interface{})) > 0 {
+		if len(d.Get("custom_schemas").([]any)) > 0 {
 			diags = validateCustomSchemas(d, client)
 			if diags.HasError() {
 				return diags
 			}
 
-			customSchemas, diags := expandCustomSchemaValues(d.Get("custom_schemas").([]interface{}))
+			customSchemas, diags := expandCustomSchemaValues(d.Get("custom_schemas").([]any))
 			if diags.HasError() {
 				return diags
 			}
@@ -1526,8 +1526,8 @@ func resourceUserUpdate(ctx context.Context, d *schema.ResourceData, meta interf
 	numInserts := 0
 	if d.HasChange("aliases") {
 		old, new := d.GetChange("aliases")
-		oldAliases := listOfInterfacestoStrings(old.([]interface{}))
-		newAliases := listOfInterfacestoStrings(new.([]interface{}))
+		oldAliases := listOfInterfacestoStrings(old.([]any))
+		newAliases := listOfInterfacestoStrings(new.([]any))
 
 		aliasesService, diags := GetUserAliasService(usersService)
 		if diags.HasError() {
@@ -1616,7 +1616,7 @@ func resourceUserUpdate(ctx context.Context, d *schema.ResourceData, meta interf
 		return fmt.Errorf("timed out while waiting for %s to be updated", cc.resourceType)
 	})
 
-	if d.HasChange("primary_email") && d.IsNewResource() == false {
+	if d.HasChange("primary_email") && !d.IsNewResource() {
 		old, _ := d.GetChange("primary_email")
 		oldPrimary := old.(string)
 
@@ -1642,7 +1642,7 @@ func resourceUserUpdate(ctx context.Context, d *schema.ResourceData, meta interf
 	return resourceUserRead(ctx, d, meta)
 }
 
-func resourceUserDelete(ctx context.Context, d *schema.ResourceData, meta interface{}) diag.Diagnostics {
+func resourceUserDelete(ctx context.Context, d *schema.ResourceData, meta any) diag.Diagnostics {
 	var diags diag.Diagnostics
 
 	// use the meta value to retrieve your client from the provider configure method
@@ -1661,16 +1661,16 @@ func resourceUserDelete(ctx context.Context, d *schema.ResourceData, meta interf
 		return diags
 	}
 
-	if len(d.Get("on_delete_data_transfer").([]interface{})) > 0 {
+	if len(d.Get("on_delete_data_transfer").([]any)) > 0 {
 		transferInfo := expandInterfaceObjects(d.Get("on_delete_data_transfer"))
 
-		newDataOwnerEmail := transferInfo[0].(map[string]interface{})["newDataOwnerEmail"].(string)
-		driveAndDocsTransfer := transferInfo[0].(map[string]interface{})["driveAndDocsTransfer"].(bool)
-		driveAndDocsPrivacyLevel := transferInfo[0].(map[string]interface{})["driveAndDocsPrivacyLevel"].(string)
-		calendarTransfer := transferInfo[0].(map[string]interface{})["calendarTransfer"].(bool)
-		calendarReleaseResources := transferInfo[0].(map[string]interface{})["calendarReleaseResources"].(string)
-		lookerStudioTransfer := transferInfo[0].(map[string]interface{})["lookerStudioTransfer"].(bool)
-		lookerStudioPrivacyLevel := transferInfo[0].(map[string]interface{})["lookerStudioPrivacyLevel"].(string)
+		newDataOwnerEmail := transferInfo[0].(map[string]any)["newDataOwnerEmail"].(string)
+		driveAndDocsTransfer := transferInfo[0].(map[string]any)["driveAndDocsTransfer"].(bool)
+		driveAndDocsPrivacyLevel := transferInfo[0].(map[string]any)["driveAndDocsPrivacyLevel"].(string)
+		calendarTransfer := transferInfo[0].(map[string]any)["calendarTransfer"].(bool)
+		calendarReleaseResources := transferInfo[0].(map[string]any)["calendarReleaseResources"].(string)
+		lookerStudioTransfer := transferInfo[0].(map[string]any)["lookerStudioTransfer"].(bool)
+		lookerStudioPrivacyLevel := transferInfo[0].(map[string]any)["lookerStudioPrivacyLevel"].(string)
 
 		if newDataOwnerEmail != "" {
 			NewOwner, userGetErr := usersService.Get(newDataOwnerEmail).Do()
@@ -1804,27 +1804,27 @@ func resourceUserDelete(ctx context.Context, d *schema.ResourceData, meta interf
 
 // Expand functions
 
-func expandName(v interface{}) *directory.UserName {
-	name := v.([]interface{})
+func expandName(v any) *directory.UserName {
+	name := v.([]any)
 
 	if len(name) == 0 {
 		return nil
 	}
 
 	nameObj := directory.UserName{
-		FamilyName: name[0].(map[string]interface{})["family_name"].(string),
-		GivenName:  name[0].(map[string]interface{})["given_name"].(string),
+		FamilyName: name[0].(map[string]any)["family_name"].(string),
+		GivenName:  name[0].(map[string]any)["given_name"].(string),
 	}
 	return &nameObj
 }
 
 // Flatten functions
 
-func flattenName(nameObj *directory.UserName) interface{} {
-	name := []map[string]interface{}{}
+func flattenName(nameObj *directory.UserName) any {
+	name := []map[string]any{}
 
 	if nameObj != nil {
-		name = append(name, map[string]interface{}{
+		name = append(name, map[string]any{
 			"family_name": nameObj.FamilyName,
 			"full_name":   nameObj.FullName,
 			"given_name":  nameObj.GivenName,
@@ -1854,8 +1854,8 @@ func validateCustomSchemas(d *schema.ResourceData, client *apiClient) diag.Diagn
 	}
 
 	// Validate config against schemas
-	for _, customSchema := range new.([]interface{}) {
-		schemaName := customSchema.(map[string]interface{})["schema_name"].(string)
+	for _, customSchema := range new.([]any) {
+		schemaName := customSchema.(map[string]any)["schema_name"].(string)
 
 		schemaDef, err := schemaService.Get(client.Customer, schemaName).Do()
 		if err != nil {
@@ -1874,7 +1874,7 @@ func validateCustomSchemas(d *schema.ResourceData, client *apiClient) diag.Diagn
 			schemaFieldMap[schemaField.FieldName] = schemaField
 		}
 
-		customSchemaDef := customSchema.(map[string]interface{})["schema_values"].(map[string]interface{})
+		customSchemaDef := customSchema.(map[string]any)["schema_values"].(map[string]any)
 
 		for csKey, csJsonVal := range customSchemaDef {
 			if _, ok := schemaFieldMap[csKey]; !ok {
@@ -1884,7 +1884,7 @@ func validateCustomSchemas(d *schema.ResourceData, client *apiClient) diag.Diagn
 				})
 			}
 
-			var csVal interface{}
+			var csVal any
 			err := json.Unmarshal([]byte(csJsonVal.(string)), &csVal)
 			if err != nil {
 				return diag.FromErr(err)
@@ -1898,8 +1898,8 @@ func validateCustomSchemas(d *schema.ResourceData, client *apiClient) diag.Diagn
 					})
 				}
 
-				if len(csVal.([]interface{})) > 0 {
-					csVal = csVal.([]interface{})[0]
+				if len(csVal.([]any)) > 0 {
+					csVal = csVal.([]any)[0]
 				}
 			}
 
@@ -1917,7 +1917,7 @@ func validateCustomSchemas(d *schema.ResourceData, client *apiClient) diag.Diagn
 }
 
 // This will take a value and validate whether the type is correct
-func validateFieldValueType(fieldType string, fieldValue interface{}) bool {
+func validateFieldValueType(fieldType string, fieldValue any) bool {
 	valid := false
 
 	switch fieldType {
@@ -1954,14 +1954,14 @@ func validateFieldValueType(fieldType string, fieldValue interface{}) bool {
 }
 
 // The API returns numeric values as strings. This will convert it to the appropriate type
-func convertFieldValueType(fieldType string, fieldValue interface{}) (interface{}, error) {
+func convertFieldValueType(fieldType string, fieldValue any) (any, error) {
 	// If it's not of type string, then we'll assume it's the right type
 	if reflect.ValueOf(fieldValue).Kind() != reflect.String {
 		return fieldValue, nil
 	}
 
 	var err error
-	var value interface{}
+	var value any
 
 	switch fieldType {
 	case "BOOL":
@@ -1986,28 +1986,28 @@ func convertFieldValueType(fieldType string, fieldValue interface{}) (interface{
 	return value, err
 }
 
-func expandCustomSchemaValues(customSchemas []interface{}) (map[string]googleapi.RawMessage, diag.Diagnostics) {
+func expandCustomSchemaValues(customSchemas []any) (map[string]googleapi.RawMessage, diag.Diagnostics) {
 	var diags diag.Diagnostics
 	result := map[string]googleapi.RawMessage{}
 
 	for _, cs := range customSchemas {
-		customSchema := cs.(map[string]interface{})
+		customSchema := cs.(map[string]any)
 
 		schemaName := customSchema["schema_name"].(string)
-		schemaValues := customSchema["schema_values"].(map[string]interface{})
+		schemaValues := customSchema["schema_values"].(map[string]any)
 
-		customSchemaObj := map[string]interface{}{}
+		customSchemaObj := map[string]any{}
 		for k, v := range schemaValues {
-			var csVal interface{}
+			var csVal any
 			err := json.Unmarshal([]byte(v.(string)), &csVal)
 			if err != nil {
 				return nil, diag.FromErr(err)
 			}
 
 			if reflect.ValueOf(csVal).Kind() == reflect.Slice {
-				newSlice := []map[string]interface{}{}
-				for _, nested := range csVal.([]interface{}) {
-					newSlice = append(newSlice, map[string]interface{}{
+				newSlice := []map[string]any{}
+				for _, nested := range csVal.([]any) {
+					newSlice = append(newSlice, map[string]any{
 						"type":  "work",
 						"value": nested,
 					})
@@ -2030,8 +2030,8 @@ func expandCustomSchemaValues(customSchemas []interface{}) (map[string]googleapi
 	return result, diags
 }
 
-func flattenCustomSchemas(schemaAttrObj interface{}, client *apiClient) ([]map[string]interface{}, diag.Diagnostics) {
-	var customSchemas []map[string]interface{}
+func flattenCustomSchemas(schemaAttrObj any, client *apiClient) ([]map[string]any, diag.Diagnostics) {
+	var customSchemas []map[string]any
 
 	directoryService, diags := client.NewDirectoryService()
 	if diags.HasError() {
@@ -2054,14 +2054,14 @@ func flattenCustomSchemas(schemaAttrObj interface{}, client *apiClient) ([]map[s
 			schemaFieldMap[schemaField.FieldName] = schemaField
 		}
 
-		var schemaValuesObj map[string]interface{}
+		var schemaValuesObj map[string]any
 
 		err = json.Unmarshal(sv, &schemaValuesObj)
 		if err != nil {
 			return nil, diag.FromErr(err)
 		}
 
-		schemaValues := map[string]interface{}{}
+		schemaValues := map[string]any{}
 		for k, v := range schemaValuesObj {
 			if _, ok := schemaFieldMap[k]; !ok {
 				return nil, append(diags, diag.Diagnostic{
@@ -2071,9 +2071,9 @@ func flattenCustomSchemas(schemaAttrObj interface{}, client *apiClient) ([]map[s
 			}
 
 			if schemaFieldMap[k].MultiValued {
-				vals := []interface{}{}
-				for _, item := range v.([]interface{}) {
-					val, err := convertFieldValueType(schemaFieldMap[k].FieldType, item.(map[string]interface{})["value"])
+				vals := []any{}
+				for _, item := range v.([]any) {
+					val, err := convertFieldValueType(schemaFieldMap[k].FieldType, item.(map[string]any)["value"])
 					if err != nil {
 						return nil, diag.FromErr(err)
 					}
@@ -2098,7 +2098,7 @@ func flattenCustomSchemas(schemaAttrObj interface{}, client *apiClient) ([]map[s
 			}
 		}
 
-		customSchemas = append(customSchemas, map[string]interface{}{
+		customSchemas = append(customSchemas, map[string]any{
 			"schema_name":   schemaName,
 			"schema_values": schemaValues,
 		})

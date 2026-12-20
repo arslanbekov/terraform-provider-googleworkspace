@@ -22,7 +22,7 @@ func TestAccResourceGroup_basic(t *testing.T) {
 		t.Skip("GOOGLEWORKSPACE_DOMAIN needs to be set to run this test")
 	}
 
-	testGroupVals := map[string]interface{}{
+	testGroupVals := map[string]any{
 		"domainName": domainName,
 		"email":      fmt.Sprintf("tf-test-%s", acctest.RandString(10)),
 	}
@@ -86,7 +86,7 @@ func TestAccResourceGroup_full(t *testing.T) {
 		t.Skip("GOOGLEWORKSPACE_DOMAIN needs to be set to run this test")
 	}
 
-	testGroupVals := map[string]interface{}{
+	testGroupVals := map[string]any{
 		"domainName": domainName,
 		"email":      fmt.Sprintf("tf-test-%s", acctest.RandString(10)),
 	}
@@ -117,7 +117,7 @@ func TestAccResourceGroup_full(t *testing.T) {
 	})
 }
 
-func testAccResourceGroup_basic(testGroupVals map[string]interface{}) string {
+func testAccResourceGroup_basic(testGroupVals map[string]any) string {
 	return Nprintf(`
 resource "googleworkspace_group" "my-group" {
   email = "%{email}@%{domainName}"
@@ -125,7 +125,7 @@ resource "googleworkspace_group" "my-group" {
 `, testGroupVals)
 }
 
-func testAccResourceGroup_full(testGroupVals map[string]interface{}) string {
+func testAccResourceGroup_full(testGroupVals map[string]any) string {
 	return Nprintf(`
 resource "googleworkspace_group" "my-group" {
   email = "%{email}@%{domainName}"
@@ -137,7 +137,7 @@ resource "googleworkspace_group" "my-group" {
 `, testGroupVals)
 }
 
-func testAccResourceGroup_fullUpdate(testGroupVals map[string]interface{}) string {
+func testAccResourceGroup_fullUpdate(testGroupVals map[string]any) string {
 	return Nprintf(`
 resource "googleworkspace_group" "my-group" {
   email = "%{email}@%{domainName}"

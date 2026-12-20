@@ -14,7 +14,7 @@ import (
 
 func resourceUserDelegate() *schema.Resource {
 	return &schema.Resource{
-		Description: "User Delegate resource manages delagation of access to a Gmail user mailbox. User Delegate resides under the " +
+		Description: "User Delegate resource manages delegation of access to a Gmail user mailbox. User Delegate resides under the " +
 			"`https://www.googleapis.com/auth/gmail.settings.sharing` client scope.",
 
 		CreateContext: resourceUserDelegateCreate,
@@ -57,7 +57,7 @@ func resourceUserDelegate() *schema.Resource {
 	}
 }
 
-func resourceUserDelegateCreate(ctx context.Context, d *schema.ResourceData, meta interface{}) diag.Diagnostics {
+func resourceUserDelegateCreate(ctx context.Context, d *schema.ResourceData, meta any) diag.Diagnostics {
 	client := meta.(*apiClient)
 
 	userId := d.Get("user_id").(string)
@@ -89,7 +89,7 @@ func resourceUserDelegateCreate(ctx context.Context, d *schema.ResourceData, met
 	return resourceUserDelegateRead(ctx, d, meta)
 }
 
-func resourceUserDelegateRead(ctx context.Context, d *schema.ResourceData, meta interface{}) diag.Diagnostics {
+func resourceUserDelegateRead(ctx context.Context, d *schema.ResourceData, meta any) diag.Diagnostics {
 	client := meta.(*apiClient)
 
 	userId := d.Get("user_id").(string)
@@ -122,7 +122,7 @@ func resourceUserDelegateRead(ctx context.Context, d *schema.ResourceData, meta 
 	return nil
 }
 
-func resourceUserDelegateDelete(ctx context.Context, d *schema.ResourceData, meta interface{}) diag.Diagnostics {
+func resourceUserDelegateDelete(ctx context.Context, d *schema.ResourceData, meta any) diag.Diagnostics {
 	client := meta.(*apiClient)
 
 	userId := d.Get("user_id").(string)
@@ -150,10 +150,10 @@ func resourceUserDelegateDelete(ctx context.Context, d *schema.ResourceData, met
 	return nil
 }
 
-func resourceUserDelegateImport(ctx context.Context, d *schema.ResourceData, meta interface{}) ([]*schema.ResourceData, error) {
+func resourceUserDelegateImport(ctx context.Context, d *schema.ResourceData, meta any) ([]*schema.ResourceData, error) {
 	idParts := strings.Split(d.Id(), ":")
 	if len(idParts) != 2 || idParts[0] == "" || idParts[1] == "" {
-		return nil, fmt.Errorf("Unexpected format of ID (%q), expected user_id:delegate_email", d.Id())
+		return nil, fmt.Errorf("unexpected format of ID (%q), expected user_id:delegate_email", d.Id())
 	}
 	d.Set("user_id", idParts[0])
 	d.Set("delegate_email", idParts[1])

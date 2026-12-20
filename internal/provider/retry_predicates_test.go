@@ -13,7 +13,6 @@ import (
 func TestIsCommonRetryableErrorCode_retryableErrorCode(t *testing.T) {
 	codes := []int{500, 502, 503}
 	for _, code := range codes {
-		code := code
 		t.Run(strconv.Itoa(code), func(t *testing.T) {
 			err := googleapi.Error{
 				Code: code,

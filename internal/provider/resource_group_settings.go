@@ -357,7 +357,7 @@ func resourceGroupSettings() *schema.Resource {
 	}
 }
 
-func resourceGroupSettingsCreate(ctx context.Context, d *schema.ResourceData, meta interface{}) diag.Diagnostics {
+func resourceGroupSettingsCreate(ctx context.Context, d *schema.ResourceData, meta any) diag.Diagnostics {
 	var diags diag.Diagnostics
 
 	// use the meta value to retrieve your client from the provider configure method
@@ -439,7 +439,7 @@ func resourceGroupSettingsCreate(ctx context.Context, d *schema.ResourceData, me
 		} else if retryErr != nil {
 			return fmt.Errorf("unexpected error during retries of %s: %s", cc.resourceType, retryErr)
 		} else {
-			cc.handleNewEtag(newGroupSettings.ServerResponse.Header.Get("Etag"))
+			cc.handleNewEtag(newGroupSettings.Header.Get("Etag"))
 		}
 
 		return fmt.Errorf("timed out while waiting for group settings to be updated")
@@ -451,10 +451,19 @@ func resourceGroupSettingsCreate(ctx context.Context, d *schema.ResourceData, me
 
 	log.Printf("[DEBUG] Finished creating Group Settings %q: %#v", d.Id(), email)
 
-	return resourceGroupSettingsRead(ctx, d, meta)
+	return readGroupSettings(ctx, d, meta, false)
 }
 
-func resourceGroupSettingsRead(ctx context.Context, d *schema.ResourceData, meta interface{}) diag.Diagnostics {
+// resourceGroupSettingsRead refreshes state: if the group no longer exists,
+// the resource is removed from state.
+func resourceGroupSettingsRead(ctx context.Context, d *schema.ResourceData, meta any) diag.Diagnostics {
+	return readGroupSettings(ctx, d, meta, true)
+}
+
+// readGroupSettings reads the settings into d. A 404 removes the resource from
+// state only when removeIfGone is set; after a create or update, and for the
+// data source, it is an error.
+func readGroupSettings(ctx context.Context, d *schema.ResourceData, meta any, removeIfGone bool) diag.Diagnostics {
 	var diags diag.Diagnostics
 
 	// use the meta value to retrieve your client from the provider configure method
@@ -472,6 +481,9 @@ func resourceGroupSettingsRead(ctx context.Context, d *schema.ResourceData, meta
 
 	group, err := groupsService.Get(d.Id()).Do()
 	if err != nil {
+		if removeIfGone {
+			return handleNotFoundError(err, d, d.Id())
+		}
 		return diag.FromErr(err)
 	}
 
@@ -562,7 +574,7 @@ func resourceGroupSettingsRead(ctx context.Context, d *schema.ResourceData, meta
 	return diags
 }
 
-func resourceGroupSettingsUpdate(ctx context.Context, d *schema.ResourceData, meta interface{}) diag.Diagnostics {
+func resourceGroupSettingsUpdate(ctx context.Context, d *schema.ResourceData, meta any) diag.Diagnostics {
 	var diags diag.Diagnostics
 
 	// use the meta value to retrieve your client from the provider configure method
@@ -725,7 +737,7 @@ func resourceGroupSettingsUpdate(ctx context.Context, d *schema.ResourceData, me
 		} else if retryErr != nil {
 			return fmt.Errorf("unexpected error during retries of %s: %s", cc.resourceType, retryErr)
 		} else {
-			cc.handleNewEtag(newGroupSettings.ServerResponse.Header.Get("Etag"))
+			cc.handleNewEtag(newGroupSettings.Header.Get("Etag"))
 		}
 
 		return fmt.Errorf("timed out while waiting for group settings to be updated")
@@ -737,10 +749,10 @@ func resourceGroupSettingsUpdate(ctx context.Context, d *schema.ResourceData, me
 
 	log.Printf("[DEBUG] Finished updating Group Settings %q: %#v", d.Id(), email)
 
-	return resourceGroupSettingsRead(ctx, d, meta)
+	return readGroupSettings(ctx, d, meta, false)
 }
 
-func resourceGroupSettingsDelete(ctx context.Context, d *schema.ResourceData, meta interface{}) diag.Diagnostics {
+func resourceGroupSettingsDelete(ctx context.Context, d *schema.ResourceData, meta any) diag.Diagnostics {
 
 	log.Printf("[DEBUG] Removing Group Settings from state for %q", d.Id())
 

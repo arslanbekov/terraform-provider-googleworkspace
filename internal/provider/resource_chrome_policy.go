@@ -68,7 +68,18 @@ func resourceChromePolicy() *schema.Resource {
 	}
 }
 
-func resourceChromePolicyCreate(ctx context.Context, d *schema.ResourceData, meta interface{}) diag.Diagnostics {
+func resourceChromePolicyCreate(ctx context.Context, d *schema.ResourceData, meta any) diag.Diagnostics {
+	diags := validateChromePolicies(ctx, d, meta.(*apiClient))
+	if diags.HasError() {
+		return diags
+	}
+
+	return modifyChromePolicies(ctx, d, meta)
+}
+
+// modifyChromePolicies applies the configured policies to the org unit.
+// Callers must validate the configuration first.
+func modifyChromePolicies(ctx context.Context, d *schema.ResourceData, meta any) diag.Diagnostics {
 	client := meta.(*apiClient)
 
 	chromePolicyService, diags := client.NewChromePolicyService()
@@ -89,12 +100,7 @@ func resourceChromePolicyCreate(ctx context.Context, d *schema.ResourceData, met
 		TargetResource: "orgunits/" + orgUnitId,
 	}
 
-	diags = validateChromePolicies(ctx, d, client)
-	if diags.HasError() {
-		return diags
-	}
-
-	policies, diags := expandChromePoliciesValues(d.Get("policies").([]interface{}))
+	policies, diags := expandChromePoliciesValues(d.Get("policies").([]any))
 	if diags.HasError() {
 		return diags
 	}
@@ -102,7 +108,7 @@ func resourceChromePolicyCreate(ctx context.Context, d *schema.ResourceData, met
 	var requests []*chromepolicy.GoogleChromePolicyVersionsV1ModifyOrgUnitPolicyRequest
 	for _, p := range policies {
 		var keys []string
-		var schemaValues map[string]interface{}
+		var schemaValues map[string]any
 		if err := json.Unmarshal(p.Value, &schemaValues); err != nil {
 			return diag.FromErr(err)
 		}
@@ -131,8 +137,15 @@ func resourceChromePolicyCreate(ctx context.Context, d *schema.ResourceData, met
 	return resourceChromePolicyRead(ctx, d, meta)
 }
 
-func resourceChromePolicyUpdate(ctx context.Context, d *schema.ResourceData, meta interface{}) diag.Diagnostics {
+func resourceChromePolicyUpdate(ctx context.Context, d *schema.ResourceData, meta any) diag.Diagnostics {
 	client := meta.(*apiClient)
+
+	// Validate the new configuration before resetting the current policies:
+	// an invalid configuration must leave the org unit's overrides in place.
+	diags := validateChromePolicies(ctx, d, client)
+	if diags.HasError() {
+		return diags
+	}
 
 	chromePolicyService, diags := client.NewChromePolicyService()
 	if diags.HasError() {
@@ -154,8 +167,8 @@ func resourceChromePolicyUpdate(ctx context.Context, d *schema.ResourceData, met
 	old, _ := d.GetChange("policies")
 
 	var requests []*chromepolicy.GoogleChromePolicyVersionsV1InheritOrgUnitPolicyRequest
-	for _, p := range old.([]interface{}) {
-		policy := p.(map[string]interface{})
+	for _, p := range old.([]any) {
+		policy := p.(map[string]any)
 		schemaName := policy["schema_name"].(string)
 
 		requests = append(requests, &chromepolicy.GoogleChromePolicyVersionsV1InheritOrgUnitPolicyRequest{
@@ -173,8 +186,7 @@ func resourceChromePolicyUpdate(ctx context.Context, d *schema.ResourceData, met
 		return diag.FromErr(err)
 	}
 
-	// run create
-	diags = resourceChromePolicyCreate(ctx, d, meta)
+	diags = modifyChromePolicies(ctx, d, meta)
 	if diags.HasError() {
 		return diags
 	}
@@ -184,7 +196,7 @@ func resourceChromePolicyUpdate(ctx context.Context, d *schema.ResourceData, met
 	return diags
 }
 
-func resourceChromePolicyRead(ctx context.Context, d *schema.ResourceData, meta interface{}) diag.Diagnostics {
+func resourceChromePolicyRead(ctx context.Context, d *schema.ResourceData, meta any) diag.Diagnostics {
 	client := meta.(*apiClient)
 
 	chromePolicyService, diags := client.NewChromePolicyService()
@@ -204,8 +216,8 @@ func resourceChromePolicyRead(ctx context.Context, d *schema.ResourceData, meta 
 	}
 
 	policiesObj := []*chromepolicy.GoogleChromePolicyVersionsV1PolicyValue{}
-	for _, p := range d.Get("policies").([]interface{}) {
-		policy := p.(map[string]interface{})
+	for _, p := range d.Get("policies").([]any) {
+		policy := p.(map[string]any)
 		schemaName := policy["schema_name"].(string)
 
 		var resp *chromepolicy.GoogleChromePolicyVersionsV1ResolveResponse
@@ -246,7 +258,7 @@ func resourceChromePolicyRead(ctx context.Context, d *schema.ResourceData, meta 
 	return nil
 }
 
-func resourceChromePolicyDelete(ctx context.Context, d *schema.ResourceData, meta interface{}) diag.Diagnostics {
+func resourceChromePolicyDelete(ctx context.Context, d *schema.ResourceData, meta any) diag.Diagnostics {
 	client := meta.(*apiClient)
 
 	chromePolicyService, diags := client.NewChromePolicyService()
@@ -266,8 +278,8 @@ func resourceChromePolicyDelete(ctx context.Context, d *schema.ResourceData, met
 	}
 
 	var requests []*chromepolicy.GoogleChromePolicyVersionsV1InheritOrgUnitPolicyRequest
-	for _, p := range d.Get("policies").([]interface{}) {
-		policy := p.(map[string]interface{})
+	for _, p := range d.Get("policies").([]any) {
+		policy := p.(map[string]any)
 		schemaName := policy["schema_name"].(string)
 
 		requests = append(requests, &chromepolicy.GoogleChromePolicyVersionsV1InheritOrgUnitPolicyRequest{
@@ -307,8 +319,8 @@ func validateChromePolicies(ctx context.Context, d *schema.ResourceData, client 
 	}
 
 	// Validate config against schemas
-	for _, policy := range new.([]interface{}) {
-		schemaName := policy.(map[string]interface{})["schema_name"].(string)
+	for _, policy := range new.([]any) {
+		schemaName := policy.(map[string]any)["schema_name"].(string)
 
 		var schemaDef *chromepolicy.GoogleChromePolicyVersionsV1PolicySchema
 		err := retryTimeDuration(ctx, time.Minute, func() error {
@@ -328,14 +340,9 @@ func validateChromePolicies(ctx context.Context, d *schema.ResourceData, client 
 			})
 		}
 
-		schemaFieldMap := map[string][]*chromepolicy.Proto2FieldDescriptorProto{}
-		for _, schemaField := range schemaDef.Definition.MessageType {
-			for _, schemaNestedField := range schemaField.Field {
-				schemaFieldMap[schemaNestedField.Name] = schemaField.Field
-			}
-		}
+		schemaFieldMap := policySchemaFieldMap(schemaDef)
 
-		policyDef := policy.(map[string]interface{})["schema_values"].(map[string]interface{})
+		policyDef := policy.(map[string]any)["schema_values"].(map[string]any)
 
 		for polKey, polJsonVal := range policyDef {
 			if _, ok := schemaFieldMap[polKey]; !ok {
@@ -345,28 +352,26 @@ func validateChromePolicies(ctx context.Context, d *schema.ResourceData, client 
 				})
 			}
 
-			var polVal interface{}
+			var polVal any
 			err := json.Unmarshal([]byte(polJsonVal.(string)), &polVal)
 			if err != nil {
 				return diag.FromErr(err)
 			}
 
-			for _, schemaField := range schemaFieldMap[polKey] {
+			schemaField := schemaFieldMap[polKey]
+			if schemaField == nil {
+				return append(diags, diag.Diagnostic{
+					Summary:  fmt.Sprintf("field type is not defined for field name (%s)", polKey),
+					Severity: diag.Warning,
+				})
+			}
 
-				if schemaField == nil {
-					return append(diags, diag.Diagnostic{
-						Summary:  fmt.Sprintf("field type is not defined for field name (%s)", polKey),
-						Severity: diag.Warning,
-					})
-				}
-
-				validType := validatePolicyFieldValueType(schemaField.Type, polVal)
-				if !validType {
-					return append(diags, diag.Diagnostic{
-						Summary:  fmt.Sprintf("value provided for %s is of incorrect type (expected type: %s)", schemaField.Name, schemaField.Type),
-						Severity: diag.Error,
-					})
-				}
+			validType := validatePolicyFieldValueType(schemaField.Type, polVal)
+			if !validType {
+				return append(diags, diag.Diagnostic{
+					Summary:  fmt.Sprintf("value provided for %s is of incorrect type (expected type: %s)", schemaField.Name, schemaField.Type),
+					Severity: diag.Error,
+				})
 			}
 		}
 	}
@@ -374,8 +379,23 @@ func validateChromePolicies(ctx context.Context, d *schema.ResourceData, client 
 	return nil
 }
 
+// policySchemaFieldMap maps each field name in a policy schema to its own
+// descriptor, so a value is checked against the field it sets rather than
+// every field of the message. When several messages define the same field
+// name, the last one wins: the provider has always resolved names that way,
+// and the API documents no ordering of MessageType to choose otherwise.
+func policySchemaFieldMap(schemaDef *chromepolicy.GoogleChromePolicyVersionsV1PolicySchema) map[string]*chromepolicy.Proto2FieldDescriptorProto {
+	fields := map[string]*chromepolicy.Proto2FieldDescriptorProto{}
+	for _, messageType := range schemaDef.Definition.MessageType {
+		for _, field := range messageType.Field {
+			fields[field.Name] = field
+		}
+	}
+	return fields
+}
+
 // This will take a value and validate whether the type is correct
-func validatePolicyFieldValueType(fieldType string, fieldValue interface{}) bool {
+func validatePolicyFieldValueType(fieldType string, fieldValue any) bool {
 	valid := false
 
 	switch fieldType {
@@ -408,9 +428,9 @@ func validatePolicyFieldValueType(fieldType string, fieldValue interface{}) bool
 	case "TYPE_SINT32":
 		fallthrough
 	case "TYPE_UINT32":
-		// this is unmarshalled as a float, check that it's an int
-		if reflect.ValueOf(fieldValue).Kind() == reflect.Float32 &&
-			fieldValue == float32(int(fieldValue.(float32))) {
+		// json.Unmarshal decodes every number as float64, check that it's an int
+		if reflect.ValueOf(fieldValue).Kind() == reflect.Float64 &&
+			fieldValue == float64(int(fieldValue.(float64))) {
 			valid = true
 		}
 	case "TYPE_MESSAGE":
@@ -428,14 +448,14 @@ func validatePolicyFieldValueType(fieldType string, fieldValue interface{}) bool
 }
 
 // The API returns numeric values as strings. This will convert it to the appropriate type
-func convertPolicyFieldValueType(fieldType string, fieldValue interface{}) (interface{}, error) {
+func convertPolicyFieldValueType(fieldType string, fieldValue any) (any, error) {
 	// If it's not of type string, then we'll assume it's the right type
 	if reflect.ValueOf(fieldValue).Kind() != reflect.String {
 		return fieldValue, nil
 	}
 
 	var err error
-	var value interface{}
+	var value any
 
 	switch fieldType {
 	case "TYPE_BOOL":
@@ -477,20 +497,20 @@ func convertPolicyFieldValueType(fieldType string, fieldValue interface{}) (inte
 	return value, err
 }
 
-func expandChromePoliciesValues(policies []interface{}) ([]*chromepolicy.GoogleChromePolicyVersionsV1PolicyValue, diag.Diagnostics) {
+func expandChromePoliciesValues(policies []any) ([]*chromepolicy.GoogleChromePolicyVersionsV1PolicyValue, diag.Diagnostics) {
 	var diags diag.Diagnostics
 	result := []*chromepolicy.GoogleChromePolicyVersionsV1PolicyValue{}
 
 	for _, p := range policies {
-		policy := p.(map[string]interface{})
+		policy := p.(map[string]any)
 
 		schemaName := policy["schema_name"].(string)
-		schemaValues := policy["schema_values"].(map[string]interface{})
+		schemaValues := policy["schema_values"].(map[string]any)
 
-		policyValuesObj := map[string]interface{}{}
+		policyValuesObj := map[string]any{}
 
 		for k, v := range schemaValues {
-			var polVal interface{}
+			var polVal any
 			err := json.Unmarshal([]byte(v.(string)), &polVal)
 			if err != nil {
 				return nil, diag.FromErr(err)
@@ -516,8 +536,8 @@ func expandChromePoliciesValues(policies []interface{}) ([]*chromepolicy.GoogleC
 	return result, diags
 }
 
-func flattenChromePolicies(ctx context.Context, policiesObj []*chromepolicy.GoogleChromePolicyVersionsV1PolicyValue, client *apiClient) ([]map[string]interface{}, diag.Diagnostics) {
-	var policies []map[string]interface{}
+func flattenChromePolicies(ctx context.Context, policiesObj []*chromepolicy.GoogleChromePolicyVersionsV1PolicyValue, client *apiClient) ([]map[string]any, diag.Diagnostics) {
+	var policies []map[string]any
 
 	chromePolicyService, diags := client.NewChromePolicyService()
 	if diags.HasError() {
@@ -548,21 +568,16 @@ func flattenChromePolicies(ctx context.Context, policiesObj []*chromepolicy.Goog
 			})
 		}
 
-		schemaFieldMap := map[string][]*chromepolicy.Proto2FieldDescriptorProto{}
-		for _, schemaField := range schemaDef.Definition.MessageType {
-			for _, schemaNestedField := range schemaField.Field {
-				schemaFieldMap[schemaNestedField.Name] = schemaField.Field
-			}
-		}
+		schemaFieldMap := policySchemaFieldMap(schemaDef)
 
-		var schemaValuesObj map[string]interface{}
+		var schemaValuesObj map[string]any
 
 		err = json.Unmarshal(polObj.Value, &schemaValuesObj)
 		if err != nil {
 			return nil, diag.FromErr(err)
 		}
 
-		schemaValues := map[string]interface{}{}
+		schemaValues := map[string]any{}
 		for k, v := range schemaValuesObj {
 			if _, ok := schemaFieldMap[k]; !ok {
 				return nil, append(diags, diag.Diagnostic{
@@ -571,29 +586,27 @@ func flattenChromePolicies(ctx context.Context, policiesObj []*chromepolicy.Goog
 				})
 			}
 
-			for _, schemaField := range schemaFieldMap[k] {
-
-				if schemaField == nil {
-					return nil, append(diags, diag.Diagnostic{
-						Summary:  fmt.Sprintf("field type is not defined for field name (%s)", k),
-						Severity: diag.Warning,
-					})
-				}
-
-				val, err := convertPolicyFieldValueType(schemaField.Type, v)
-				if err != nil {
-					return nil, diag.FromErr(err)
-				}
-
-				jsonVal, err := json.Marshal(val)
-				if err != nil {
-					return nil, diag.FromErr(err)
-				}
-				schemaValues[k] = string(jsonVal)
+			schemaField := schemaFieldMap[k]
+			if schemaField == nil {
+				return nil, append(diags, diag.Diagnostic{
+					Summary:  fmt.Sprintf("field type is not defined for field name (%s)", k),
+					Severity: diag.Warning,
+				})
 			}
+
+			val, err := convertPolicyFieldValueType(schemaField.Type, v)
+			if err != nil {
+				return nil, diag.FromErr(err)
+			}
+
+			jsonVal, err := json.Marshal(val)
+			if err != nil {
+				return nil, diag.FromErr(err)
+			}
+			schemaValues[k] = string(jsonVal)
 		}
 
-		policies = append(policies, map[string]interface{}{
+		policies = append(policies, map[string]any{
 			"schema_name":   polObj.PolicySchema,
 			"schema_values": schemaValues,
 		})

@@ -5,8 +5,11 @@ package googleworkspace
 
 import (
 	"context"
+	"encoding/json"
+	"fmt"
 	"log"
 	"net/http"
+	"slices"
 
 	"github.com/hashicorp/go-cleanhttp"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/diag"
@@ -35,6 +38,33 @@ type apiClient struct {
 	ImpersonatedUserEmail string
 	ServiceAccount        string
 	UserAgent             string
+}
+
+// allowedCredentialTypes are the JSON credential types accepted in `credentials`.
+// Checking the type up front replaces google.CredentialsFromJSON*, which is
+// deprecated because it accepts any credential configuration without checking it.
+var allowedCredentialTypes = []googleoauth.CredentialsType{
+	googleoauth.ServiceAccount,
+	googleoauth.AuthorizedUser,
+	googleoauth.ImpersonatedServiceAccount,
+	googleoauth.ExternalAccount,
+	googleoauth.ExternalAccountAuthorizedUser,
+}
+
+// credentialsFromJSON parses a JSON credentials file after checking that its
+// type is one the provider supports. Errors never include the file's contents.
+func credentialsFromJSON(ctx context.Context, data []byte, params googleoauth.CredentialsParams) (*googleoauth.Credentials, error) {
+	var f struct {
+		Type string `json:"type"`
+	}
+	if err := json.Unmarshal(data, &f); err != nil {
+		return nil, fmt.Errorf("parsing credentials JSON: %w", err)
+	}
+	credType := googleoauth.CredentialsType(f.Type)
+	if !slices.Contains(allowedCredentialTypes, credType) {
+		return nil, fmt.Errorf("unsupported credentials type %q, expected one of %v", f.Type, allowedCredentialTypes)
+	}
+	return googleoauth.CredentialsFromJSONWithTypeAndParams(ctx, data, credType, params)
 }
 
 func (c *apiClient) loadAndValidate(ctx context.Context) diag.Diagnostics {
@@ -98,7 +128,7 @@ func (c *apiClient) loadAndValidate(ctx context.Context) diag.Diagnostics {
 			Subject: c.ImpersonatedUserEmail,
 		}
 
-		creds, err := googleoauth.CredentialsFromJSONWithParams(ctx, []byte(contents), credParams)
+		creds, err := credentialsFromJSON(ctx, []byte(contents), credParams)
 		if err != nil {
 			return diag.FromErr(err)
 		}
@@ -201,9 +231,11 @@ func (c *apiClient) NewGmailService(ctx context.Context, userId string) (*gmail.
 	// the alias is being created for.
 	log.Printf("[INFO] Creating Google Admin Gmail client that impersonates %q", userId)
 	newClient := &apiClient{
+		AccessToken:           c.AccessToken,
 		Credentials:           c.Credentials,
 		ClientScopes:          c.ClientScopes,
 		Customer:              c.Customer,
+		ServiceAccount:        c.ServiceAccount,
 		UserAgent:             c.UserAgent,
 		ImpersonatedUserEmail: userId,
 	}

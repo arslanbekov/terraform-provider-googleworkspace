@@ -35,7 +35,7 @@ func dataSourceGroups() *schema.Resource {
 	}
 }
 
-func dataSourceGroupsRead(ctx context.Context, d *schema.ResourceData, meta interface{}) diag.Diagnostics {
+func dataSourceGroupsRead(ctx context.Context, d *schema.ResourceData, meta any) diag.Diagnostics {
 
 	client := meta.(*apiClient)
 
@@ -51,9 +51,7 @@ func dataSourceGroupsRead(ctx context.Context, d *schema.ResourceData, meta inte
 
 	var result []*directory.Group
 	err := groupsService.List().Customer(client.Customer).Pages(ctx, func(resp *directory.Groups) error {
-		for _, group := range resp.Groups {
-			result = append(result, group)
-		}
+		result = append(result, resp.Groups...)
 
 		return nil
 	})
@@ -71,8 +69,8 @@ func dataSourceGroupsRead(ctx context.Context, d *schema.ResourceData, meta inte
 	return diags
 }
 
-func flattenGroups(groups []*directory.Group) interface{} {
-	var result []interface{}
+func flattenGroups(groups []*directory.Group) any {
+	var result []any
 
 	for _, group := range groups {
 		result = append(result, flattenGroup(group))
@@ -81,9 +79,9 @@ func flattenGroups(groups []*directory.Group) interface{} {
 	return result
 }
 
-func flattenGroup(group *directory.Group) interface{} {
+func flattenGroup(group *directory.Group) any {
 
-	result := map[string]interface{}{}
+	result := map[string]any{}
 	result["admin_created"] = group.AdminCreated
 	result["aliases"] = group.Aliases
 	result["description"] = group.Description

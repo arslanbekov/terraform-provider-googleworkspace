@@ -105,7 +105,7 @@ func resourceDynamicGroup() *schema.Resource {
 	}
 }
 
-func resourceDynamicGroupCreate(ctx context.Context, d *schema.ResourceData, meta interface{}) diag.Diagnostics {
+func resourceDynamicGroupCreate(ctx context.Context, d *schema.ResourceData, meta any) diag.Diagnostics {
 	var diags diag.Diagnostics
 
 	// use the meta value to retrieve your client from the provider configure method
@@ -126,11 +126,11 @@ func resourceDynamicGroupCreate(ctx context.Context, d *schema.ResourceData, met
 
 	labelsRaw, ok := d.GetOk("labels")
 	var labels map[string]string
-	if !ok || len(labelsRaw.(map[string]interface{})) == 0 {
+	if !ok || len(labelsRaw.(map[string]any)) == 0 {
 		labels = map[string]string{"cloudidentity.googleapis.com/groups.discussion_forum": ""}
 	} else {
 		var err error
-		labels, err = convertInterfaceMapToStringMap(labelsRaw.(map[string]interface{}))
+		labels, err = convertInterfaceMapToStringMap(labelsRaw.(map[string]any))
 		if err != nil {
 			return diag.FromErr(err)
 		}
@@ -175,7 +175,7 @@ func resourceDynamicGroupCreate(ctx context.Context, d *schema.ResourceData, met
 	return resourceDynamicGroupRead(ctx, d, meta)
 }
 
-func resourceDynamicGroupRead(ctx context.Context, d *schema.ResourceData, meta interface{}) diag.Diagnostics {
+func resourceDynamicGroupRead(ctx context.Context, d *schema.ResourceData, meta any) diag.Diagnostics {
 	var diags diag.Diagnostics
 
 	// use the meta value to retrieve your client from the provider configure method
@@ -207,7 +207,7 @@ func resourceDynamicGroupRead(ctx context.Context, d *schema.ResourceData, meta 
 	return diags
 }
 
-func resourceDynamicGroupUpdate(ctx context.Context, d *schema.ResourceData, meta interface{}) diag.Diagnostics {
+func resourceDynamicGroupUpdate(ctx context.Context, d *schema.ResourceData, meta any) diag.Diagnostics {
 	var diags diag.Diagnostics
 
 	// use the meta value to retrieve your client from the provider configure method
@@ -287,7 +287,7 @@ func resourceDynamicGroupUpdate(ctx context.Context, d *schema.ResourceData, met
 	}
 
 	if d.HasChange("labels") {
-		labels, err := convertInterfaceMapToStringMap(d.Get("labels").(map[string]interface{}))
+		labels, err := convertInterfaceMapToStringMap(d.Get("labels").(map[string]any))
 		if err != nil {
 			return diag.FromErr(err)
 		}
@@ -319,7 +319,7 @@ func resourceDynamicGroupUpdate(ctx context.Context, d *schema.ResourceData, met
 	return resourceDynamicGroupRead(ctx, d, meta)
 }
 
-func resourceDynamicGroupDelete(ctx context.Context, d *schema.ResourceData, meta interface{}) diag.Diagnostics {
+func resourceDynamicGroupDelete(ctx context.Context, d *schema.ResourceData, meta any) diag.Diagnostics {
 	var diags diag.Diagnostics
 
 	// use the meta value to retrieve your client from the provider configure method
@@ -350,19 +350,19 @@ func resourceDynamicGroupDelete(ctx context.Context, d *schema.ResourceData, met
 
 // I'm leaving this here but it does not work. UpdatedKeys() returns an empty
 // list for some reason. Need to debug this later.
-func resourceExampleCustomizeDiff(_ context.Context, diff *schema.ResourceDiff, _ interface{}) error {
+func resourceExampleCustomizeDiff(_ context.Context, diff *schema.ResourceDiff, _ any) error {
 	mustBeChangedInIsolation := []string{"email", "query"}
 
 	for _, attr := range mustBeChangedInIsolation {
 		if diff.HasChange(attr) && len(diff.UpdatedKeys()) > 1 {
-			return fmt.Errorf("If you change the %q of a group, you must only change the %q.", attr, attr)
+			return fmt.Errorf("if you change the %q of a group, you must only change the %q", attr, attr)
 		}
 	}
 
 	return nil
 }
 
-func convertInterfaceMapToStringMap(input map[string]interface{}) (map[string]string, error) {
+func convertInterfaceMapToStringMap(input map[string]any) (map[string]string, error) {
 	output := make(map[string]string)
 	for key, value := range input {
 		strValue, ok := value.(string)

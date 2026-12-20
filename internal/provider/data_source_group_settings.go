@@ -25,9 +25,9 @@ func dataSourceGroupSettings() *schema.Resource {
 	}
 }
 
-func dataSourceGroupSettingsRead(ctx context.Context, d *schema.ResourceData, meta interface{}) diag.Diagnostics {
+func dataSourceGroupSettingsRead(ctx context.Context, d *schema.ResourceData, meta any) diag.Diagnostics {
 
 	d.SetId(d.Get("email").(string))
 
-	return resourceGroupSettingsRead(ctx, d, meta)
+	return readGroupSettings(ctx, d, meta, false)
 }

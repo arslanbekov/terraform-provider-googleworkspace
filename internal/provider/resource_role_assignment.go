@@ -52,7 +52,9 @@ func resourceRoleAssignment() *schema.Resource {
 				ForceNew:    true,
 			},
 			"assignee_type": {
-				Description:      "The type of the assignee (USER or GROUP).",
+				Deprecated: "The Directory API treats assigneeType as output only and ignores the value sent. " +
+					"It will become a read-only attribute in a future major version.",
+				Description:      "The type of the assignee (USER or GROUP). The API ignores this value and works out the type from `assigned_to`.",
 				Type:             schema.TypeString,
 				Optional:         true,
 				Default:          "USER",
@@ -86,7 +88,7 @@ func diffSuppressOrgUnitId(k, old, new string, d *schema.ResourceData) bool {
 	return strings.TrimPrefix(old, "id:") == strings.TrimPrefix(new, "id:")
 }
 
-func resourceRolesAssignmentCreate(ctx context.Context, d *schema.ResourceData, meta interface{}) diag.Diagnostics {
+func resourceRolesAssignmentCreate(ctx context.Context, d *schema.ResourceData, meta any) diag.Diagnostics {
 	var diags diag.Diagnostics
 
 	client := meta.(*apiClient)
@@ -145,7 +147,7 @@ func resourceRolesAssignmentCreate(ctx context.Context, d *schema.ResourceData, 
 	return resourceRoleAssignmentRead(ctx, d, meta)
 }
 
-func resourceRoleAssignmentRead(ctx context.Context, d *schema.ResourceData, meta interface{}) diag.Diagnostics {
+func resourceRoleAssignmentRead(ctx context.Context, d *schema.ResourceData, meta any) diag.Diagnostics {
 	var diags diag.Diagnostics
 
 	client := meta.(*apiClient)
@@ -182,7 +184,7 @@ func resourceRoleAssignmentRead(ctx context.Context, d *schema.ResourceData, met
 	return diags
 }
 
-func resourceRoleAssignmentDelete(ctx context.Context, d *schema.ResourceData, meta interface{}) diag.Diagnostics {
+func resourceRoleAssignmentDelete(ctx context.Context, d *schema.ResourceData, meta any) diag.Diagnostics {
 	var diags diag.Diagnostics
 
 	client := meta.(*apiClient)

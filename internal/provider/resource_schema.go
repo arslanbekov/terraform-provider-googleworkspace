@@ -169,7 +169,7 @@ func resourceSchema() *schema.Resource {
 	}
 }
 
-func resourceSchemaCreate(ctx context.Context, d *schema.ResourceData, meta interface{}) diag.Diagnostics {
+func resourceSchemaCreate(ctx context.Context, d *schema.ResourceData, meta any) diag.Diagnostics {
 	var diags diag.Diagnostics
 
 	// use the meta value to retrieve your client from the provider configure method
@@ -212,7 +212,7 @@ func resourceSchemaCreate(ctx context.Context, d *schema.ResourceData, meta inte
 	return resourceSchemaRead(ctx, d, meta)
 }
 
-func resourceSchemaRead(ctx context.Context, d *schema.ResourceData, meta interface{}) diag.Diagnostics {
+func resourceSchemaRead(ctx context.Context, d *schema.ResourceData, meta any) diag.Diagnostics {
 	var diags diag.Diagnostics
 
 	// use the meta value to retrieve your client from the provider configure method
@@ -256,7 +256,7 @@ func resourceSchemaRead(ctx context.Context, d *schema.ResourceData, meta interf
 	return diags
 }
 
-func resourceSchemaUpdate(ctx context.Context, d *schema.ResourceData, meta interface{}) diag.Diagnostics {
+func resourceSchemaUpdate(ctx context.Context, d *schema.ResourceData, meta any) diag.Diagnostics {
 	var diags diag.Diagnostics
 
 	// use the meta value to retrieve your client from the provider configure method
@@ -313,7 +313,7 @@ func resourceSchemaUpdate(ctx context.Context, d *schema.ResourceData, meta inte
 	return resourceSchemaRead(ctx, d, meta)
 }
 
-func resourceSchemaDelete(ctx context.Context, d *schema.ResourceData, meta interface{}) diag.Diagnostics {
+func resourceSchemaDelete(ctx context.Context, d *schema.ResourceData, meta any) diag.Diagnostics {
 	var diags diag.Diagnostics
 
 	// use the meta value to retrieve your client from the provider configure method
@@ -351,8 +351,8 @@ func resourceSchemaDelete(ctx context.Context, d *schema.ResourceData, meta inte
 
 // Expand functions
 
-func expandFields(v interface{}) []*directory.SchemaFieldSpec {
-	fields := v.([]interface{})
+func expandFields(v any) []*directory.SchemaFieldSpec {
+	fields := v.([]any)
 
 	if len(fields) == 0 {
 		return nil
@@ -362,33 +362,33 @@ func expandFields(v interface{}) []*directory.SchemaFieldSpec {
 
 	for _, field := range fields {
 		fieldObjs = append(fieldObjs, &directory.SchemaFieldSpec{
-			FieldName:           field.(map[string]interface{})["field_name"].(string),
-			FieldType:           field.(map[string]interface{})["field_type"].(string),
-			MultiValued:         field.(map[string]interface{})["multi_valued"].(bool),
-			Indexed:             expandNestedFieldsIndexed(field.(map[string]interface{})["indexed"]),
-			DisplayName:         field.(map[string]interface{})["display_name"].(string),
-			ReadAccessType:      field.(map[string]interface{})["read_access_type"].(string),
-			NumericIndexingSpec: expandNestedNumericIndexingSpec(field.(map[string]interface{})["numeric_indexing_spec"]),
+			FieldName:           field.(map[string]any)["field_name"].(string),
+			FieldType:           field.(map[string]any)["field_type"].(string),
+			MultiValued:         field.(map[string]any)["multi_valued"].(bool),
+			Indexed:             expandNestedFieldsIndexed(field.(map[string]any)["indexed"]),
+			DisplayName:         field.(map[string]any)["display_name"].(string),
+			ReadAccessType:      field.(map[string]any)["read_access_type"].(string),
+			NumericIndexingSpec: expandNestedNumericIndexingSpec(field.(map[string]any)["numeric_indexing_spec"]),
 		})
 	}
 
 	return fieldObjs
 }
 
-func expandNestedNumericIndexingSpec(v interface{}) *directory.SchemaFieldSpecNumericIndexingSpec {
-	numericIndexingSpec := v.([]interface{})
+func expandNestedNumericIndexingSpec(v any) *directory.SchemaFieldSpecNumericIndexingSpec {
+	numericIndexingSpec := v.([]any)
 	numericIndexingSpecObj := directory.SchemaFieldSpecNumericIndexingSpec{}
 
 	if len(numericIndexingSpec) > 0 {
-		numericIndexingSpecObj.MinValue = numericIndexingSpec[0].(map[string]interface{})["min_value"].(float64)
-		numericIndexingSpecObj.MaxValue = numericIndexingSpec[0].(map[string]interface{})["max_value"].(float64)
+		numericIndexingSpecObj.MinValue = numericIndexingSpec[0].(map[string]any)["min_value"].(float64)
+		numericIndexingSpecObj.MaxValue = numericIndexingSpec[0].(map[string]any)["max_value"].(float64)
 	}
 
 	return &numericIndexingSpecObj
 
 }
 
-func expandNestedFieldsIndexed(v interface{}) *bool {
+func expandNestedFieldsIndexed(v any) *bool {
 	if v == nil {
 		return nil
 	}
@@ -400,11 +400,11 @@ func expandNestedFieldsIndexed(v interface{}) *bool {
 
 // Flatten functions
 
-func flattenFields(fieldObjs []*directory.SchemaFieldSpec) interface{} {
-	fields := []map[string]interface{}{}
+func flattenFields(fieldObjs []*directory.SchemaFieldSpec) any {
+	fields := []map[string]any{}
 
 	for _, fieldObj := range fieldObjs {
-		fields = append(fields, map[string]interface{}{
+		fields = append(fields, map[string]any{
 			"field_name":            fieldObj.FieldName,
 			"field_id":              fieldObj.FieldId,
 			"field_type":            fieldObj.FieldType,
@@ -420,7 +420,7 @@ func flattenFields(fieldObjs []*directory.SchemaFieldSpec) interface{} {
 	return fields
 }
 
-func flattenNestedSchemaIndexed(indexed *bool) interface{} {
+func flattenNestedSchemaIndexed(indexed *bool) any {
 	if indexed == nil {
 		return nil
 	}
@@ -428,11 +428,11 @@ func flattenNestedSchemaIndexed(indexed *bool) interface{} {
 	return indexed
 }
 
-func flattenNestedSchemaNumericIndexingSpec(numericIndexingSpecObj *directory.SchemaFieldSpecNumericIndexingSpec) interface{} {
+func flattenNestedSchemaNumericIndexingSpec(numericIndexingSpecObj *directory.SchemaFieldSpecNumericIndexingSpec) any {
 	if numericIndexingSpecObj == nil {
 		return nil
 	}
-	return []map[string]interface{}{
+	return []map[string]any{
 		{
 			"min_value": numericIndexingSpecObj.MinValue,
 			"max_value": numericIndexingSpecObj.MaxValue,

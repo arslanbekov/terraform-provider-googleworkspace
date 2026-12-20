@@ -293,3 +293,54 @@ resource "googleworkspace_chrome_policy" "test" {
 }
 `, ouName)
 }
+
+func TestValidatePolicyFieldValueType_numbers(t *testing.T) {
+	cases := []struct {
+		fieldType string
+		value     any
+		want      bool
+	}{
+		// json.Unmarshal decodes every number as float64
+		{"TYPE_INT32", float64(42), true},
+		{"TYPE_UINT32", float64(0), true},
+		{"TYPE_INT32", float64(1.5), false},
+		{"TYPE_INT64", float64(42), true},
+		{"TYPE_INT64", float64(1.5), false},
+		{"TYPE_BOOL", true, true},
+		{"TYPE_BOOL", "true", false},
+		{"TYPE_STRING", "x", true},
+	}
+	for _, c := range cases {
+		if got := validatePolicyFieldValueType(c.fieldType, c.value); got != c.want {
+			t.Errorf("validatePolicyFieldValueType(%s, %#v) = %v, want %v", c.fieldType, c.value, got, c.want)
+		}
+	}
+}
+
+func TestPolicySchemaFieldMap_usesOwnDescriptor(t *testing.T) {
+	schemaDef := &chromepolicy.GoogleChromePolicyVersionsV1PolicySchema{
+		Definition: &chromepolicy.Proto2FileDescriptorProto{
+			MessageType: []*chromepolicy.Proto2DescriptorProto{
+				{Name: "Nested", Field: []*chromepolicy.Proto2FieldDescriptorProto{
+					{Name: "enabled", Type: "TYPE_STRING"},
+				}},
+				{Name: "Top", Field: []*chromepolicy.Proto2FieldDescriptorProto{
+					{Name: "enabled", Type: "TYPE_BOOL"},
+					{Name: "url", Type: "TYPE_STRING"},
+				}},
+			},
+		},
+	}
+
+	fields := policySchemaFieldMap(schemaDef)
+	if got := fields["enabled"].Type; got != "TYPE_BOOL" {
+		t.Errorf("enabled: got %s, want TYPE_BOOL from the last message that defines it", got)
+	}
+	if got := fields["url"].Type; got != "TYPE_STRING" {
+		t.Errorf("url: got %s, want TYPE_STRING", got)
+	}
+	// A bool value must validate against its own field, not every field in the message.
+	if !validatePolicyFieldValueType(fields["enabled"].Type, true) {
+		t.Error("a bool value for a TYPE_BOOL field should be valid")
+	}
+}

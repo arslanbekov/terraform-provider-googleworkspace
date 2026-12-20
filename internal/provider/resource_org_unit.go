@@ -46,7 +46,10 @@ func resourceOrgUnit() *schema.Resource {
 				Computed:    true,
 			},
 			"block_inheritance": {
-				Description: "Determines if a sub-organizational unit can inherit the settings of the parent organization. " +
+				Deprecated: "The Directory API has deprecated this field and ignores any value set on it. " +
+					"It will be removed in a future major version.",
+				Description: "The Directory API ignores this field. " +
+					"Determines if a sub-organizational unit can inherit the settings of the parent organization. " +
 					"False means a sub-organizational unit inherits the settings of the nearest parent organizational unit. " +
 					"For more information on inheritance and users in an organization structure, see the " +
 					"[administration help center](https://support.google.com/a/answer/4352075).",
@@ -98,7 +101,7 @@ func resourceOrgUnit() *schema.Resource {
 	}
 }
 
-func resourceOrgUnitCreate(ctx context.Context, d *schema.ResourceData, meta interface{}) diag.Diagnostics {
+func resourceOrgUnitCreate(ctx context.Context, d *schema.ResourceData, meta any) diag.Diagnostics {
 	var diags diag.Diagnostics
 
 	// use the meta value to retrieve your client from the provider configure method
@@ -166,13 +169,16 @@ func resourceOrgUnitCreate(ctx context.Context, d *schema.ResourceData, meta int
 
 		return fmt.Errorf("timed out while waiting for %s to be inserted", cc.resourceType)
 	})
+	if err != nil {
+		return diag.FromErr(err)
+	}
 
 	log.Printf("[DEBUG] Finished creating OrgUnit %q: %#v", d.Id(), ouName)
 
 	return resourceOrgUnitRead(ctx, d, meta)
 }
 
-func resourceOrgUnitRead(ctx context.Context, d *schema.ResourceData, meta interface{}) diag.Diagnostics {
+func resourceOrgUnitRead(ctx context.Context, d *schema.ResourceData, meta any) diag.Diagnostics {
 	var diags diag.Diagnostics
 
 	// use the meta value to retrieve your client from the provider configure method
@@ -207,7 +213,7 @@ func resourceOrgUnitRead(ctx context.Context, d *schema.ResourceData, meta inter
 	return diags
 }
 
-func resourceOrgUnitUpdate(ctx context.Context, d *schema.ResourceData, meta interface{}) diag.Diagnostics {
+func resourceOrgUnitUpdate(ctx context.Context, d *schema.ResourceData, meta any) diag.Diagnostics {
 	var diags diag.Diagnostics
 
 	// use the meta value to retrieve your client from the provider configure method
@@ -290,7 +296,7 @@ func resourceOrgUnitUpdate(ctx context.Context, d *schema.ResourceData, meta int
 	return resourceOrgUnitRead(ctx, d, meta)
 }
 
-func resourceOrgUnitDelete(ctx context.Context, d *schema.ResourceData, meta interface{}) diag.Diagnostics {
+func resourceOrgUnitDelete(ctx context.Context, d *schema.ResourceData, meta any) diag.Diagnostics {
 	var diags diag.Diagnostics
 
 	// use the meta value to retrieve your client from the provider configure method
