@@ -23,8 +23,9 @@ func resourceGmailSendAsAlias() *schema.Resource {
 	return &schema.Resource{
 		Description: "Gmail Send As Alias resource in the Terraform Googleworkspace provider. " +
 			"Please ensure the Gmail API is enabled for your workspace and that the user being " +
-			"configured has a Gmail license. Gmail Send As Alias resides under the " +
-			"`https://www.googleapis.com/auth/gmail.settings` client scope.",
+			"configured has a Gmail license. Creating, verifying and deleting an alias requires the " +
+			"`https://www.googleapis.com/auth/gmail.settings.sharing` client scope; reading and updating also accept " +
+			"`https://www.googleapis.com/auth/gmail.settings.basic`.",
 
 		CreateContext: resourceGmailSendAsAliasCreate,
 		ReadContext:   resourceGmailSendAsAliasRead,
@@ -134,7 +135,7 @@ func resourceGmailSendAsAlias() *schema.Resource {
 	}
 }
 
-func resourceGmailSendAsAliasCreate(ctx context.Context, d *schema.ResourceData, meta interface{}) diag.Diagnostics {
+func resourceGmailSendAsAliasCreate(ctx context.Context, d *schema.ResourceData, meta any) diag.Diagnostics {
 	client := meta.(*apiClient)
 
 	primaryEmail := d.Get("primary_email").(string)
@@ -158,7 +159,7 @@ func resourceGmailSendAsAliasCreate(ctx context.Context, d *schema.ResourceData,
 		Signature:      d.Get("signature").(string),
 		IsDefault:      d.Get("is_default").(bool),
 		TreatAsAlias:   d.Get("treat_as_alias").(bool),
-		SmtpMsa:        expandSmtpMsa(d.Get("smtp_msa").([]interface{})),
+		SmtpMsa:        expandSmtpMsa(d.Get("smtp_msa").([]any)),
 	}).Do()
 	if err != nil {
 		return diag.FromErr(err)
@@ -172,7 +173,7 @@ func resourceGmailSendAsAliasCreate(ctx context.Context, d *schema.ResourceData,
 	return resourceGmailSendAsAliasRead(ctx, d, meta)
 }
 
-func resourceGmailSendAsAliasUpdate(ctx context.Context, d *schema.ResourceData, meta interface{}) diag.Diagnostics {
+func resourceGmailSendAsAliasUpdate(ctx context.Context, d *schema.ResourceData, meta any) diag.Diagnostics {
 	client := meta.(*apiClient)
 
 	primaryEmail := d.Get("primary_email").(string)
@@ -194,7 +195,7 @@ func resourceGmailSendAsAliasUpdate(ctx context.Context, d *schema.ResourceData,
 		Signature:      d.Get("signature").(string),
 		IsDefault:      d.Get("is_default").(bool),
 		TreatAsAlias:   d.Get("treat_as_alias").(bool),
-		SmtpMsa:        expandSmtpMsa(d.Get("smtp_msa").([]interface{})),
+		SmtpMsa:        expandSmtpMsa(d.Get("smtp_msa").([]any)),
 	}).Do()
 	if err != nil {
 		return diag.FromErr(err)
@@ -205,7 +206,7 @@ func resourceGmailSendAsAliasUpdate(ctx context.Context, d *schema.ResourceData,
 	return resourceGmailSendAsAliasRead(ctx, d, meta)
 }
 
-func resourceGmailSendAsAliasRead(ctx context.Context, d *schema.ResourceData, meta interface{}) diag.Diagnostics {
+func resourceGmailSendAsAliasRead(ctx context.Context, d *schema.ResourceData, meta any) diag.Diagnostics {
 	client := meta.(*apiClient)
 
 	primaryEmail := d.Get("primary_email").(string)
@@ -246,7 +247,7 @@ func resourceGmailSendAsAliasRead(ctx context.Context, d *schema.ResourceData, m
 	return nil
 }
 
-func resourceGmailSendAsAliasDelete(ctx context.Context, d *schema.ResourceData, meta interface{}) diag.Diagnostics {
+func resourceGmailSendAsAliasDelete(ctx context.Context, d *schema.ResourceData, meta any) diag.Diagnostics {
 	client := meta.(*apiClient)
 
 	primaryEmail := d.Get("primary_email").(string)
@@ -272,21 +273,21 @@ func resourceGmailSendAsAliasDelete(ctx context.Context, d *schema.ResourceData,
 	return nil
 }
 
-func resourceGmailSendAsAliasImport(ctx context.Context, d *schema.ResourceData, meta interface{}) ([]*schema.ResourceData, error) {
+func resourceGmailSendAsAliasImport(ctx context.Context, d *schema.ResourceData, meta any) ([]*schema.ResourceData, error) {
 	idParts := strings.Split(d.Id(), sendAsIdSeparator)
 	if len(idParts) != 2 || idParts[0] == "" || idParts[1] == "" {
-		return nil, fmt.Errorf("Unexpected format of ID (%q), expected primary-email%ssend-as-email", d.Id(), sendAsIdSeparator)
+		return nil, fmt.Errorf("unexpected format of ID (%q), expected primary-email%ssend-as-email", d.Id(), sendAsIdSeparator)
 	}
 	d.Set("primary_email", idParts[0])
 	d.Set("send_as_email", idParts[1])
 	return []*schema.ResourceData{d}, nil
 }
 
-func expandSmtpMsa(smtpMsa []interface{}) *gmail.SmtpMsa {
+func expandSmtpMsa(smtpMsa []any) *gmail.SmtpMsa {
 	if len(smtpMsa) == 0 {
 		return nil
 	}
-	values := smtpMsa[0].(map[string]interface{})
+	values := smtpMsa[0].(map[string]any)
 	return &gmail.SmtpMsa{
 		Host:         values["host"].(string),
 		Port:         int64(values["port"].(int)),
@@ -296,11 +297,11 @@ func expandSmtpMsa(smtpMsa []interface{}) *gmail.SmtpMsa {
 	}
 }
 
-func flattenSmtpMsa(smtpMsa *gmail.SmtpMsa, d *schema.ResourceData) []interface{} {
-	result := make(map[string]interface{})
+func flattenSmtpMsa(smtpMsa *gmail.SmtpMsa, d *schema.ResourceData) []any {
+	result := make(map[string]any)
 
 	// need to retrieve username/password from config
-	configSmtpMsa := expandSmtpMsa(d.Get("smtp_msa").([]interface{}))
+	configSmtpMsa := expandSmtpMsa(d.Get("smtp_msa").([]any))
 
 	result["host"] = smtpMsa.Host
 	result["port"] = int(smtpMsa.Port)
@@ -308,5 +309,5 @@ func flattenSmtpMsa(smtpMsa *gmail.SmtpMsa, d *schema.ResourceData) []interface{
 	result["username"] = configSmtpMsa.Username
 	result["password"] = configSmtpMsa.Password
 
-	return []interface{}{result}
+	return []any{result}
 }

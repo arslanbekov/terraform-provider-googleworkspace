@@ -27,7 +27,7 @@ func dataSourceSchema() *schema.Resource {
 	}
 }
 
-func dataSourceSchemaRead(ctx context.Context, d *schema.ResourceData, meta interface{}) diag.Diagnostics {
+func dataSourceSchemaRead(ctx context.Context, d *schema.ResourceData, meta any) diag.Diagnostics {
 	if d.Get("schema_id") != "" {
 		d.SetId(d.Get("schema_id").(string))
 	} else {

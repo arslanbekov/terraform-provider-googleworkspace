@@ -22,7 +22,7 @@ func TestAccResourceRoleAssignment_basic(t *testing.T) {
 		t.Skip("GOOGLEWORKSPACE_DOMAIN needs to be set to run this test")
 	}
 
-	data := map[string]interface{}{
+	data := map[string]any{
 		"domainName": domainName,
 		"userEmail":  fmt.Sprintf("tf-test-%s", acctest.RandString(10)),
 		"password":   acctest.RandString(10),
@@ -53,7 +53,7 @@ func TestAccResourceRoleAssignment_orgUnit_invalid(t *testing.T) {
 		t.Skip("GOOGLEWORKSPACE_DOMAIN needs to be set to run this test")
 	}
 
-	data := map[string]interface{}{
+	data := map[string]any{
 		"domainName": domainName,
 		"userEmail":  fmt.Sprintf("tf-test-%s", acctest.RandString(10)),
 		"roleName":   fmt.Sprintf("tf-test-%s", acctest.RandString(10)),
@@ -80,7 +80,7 @@ func TestAccResourceRoleAssignment_orgUnit(t *testing.T) {
 		t.Skip("GOOGLEWORKSPACE_DOMAIN needs to be set to run this test")
 	}
 
-	data := map[string]interface{}{
+	data := map[string]any{
 		"domainName": domainName,
 		"userEmail":  fmt.Sprintf("tf-test-%s", acctest.RandString(10)),
 		"roleName":   fmt.Sprintf("tf-test-%s", acctest.RandString(10)),
@@ -104,7 +104,7 @@ func TestAccResourceRoleAssignment_orgUnit(t *testing.T) {
 	})
 }
 
-func testAccRoleAssignment_basic(data map[string]interface{}) string {
+func testAccRoleAssignment_basic(data map[string]any) string {
 	return Nprintf(`
 resource "googleworkspace_user" "test" {
   primary_email = "%{userEmail}@%{domainName}"
@@ -127,7 +127,7 @@ resource "googleworkspace_role_assignment" "test" {
 `, data)
 }
 
-func testAccRoleAssignment_orgUnit_invalid(data map[string]interface{}) string {
+func testAccRoleAssignment_orgUnit_invalid(data map[string]any) string {
 	return Nprintf(`
 data "googleworkspace_privileges" "privileges" {}
 
@@ -168,7 +168,7 @@ resource "googleworkspace_role_assignment" "test" {
 `, data)
 }
 
-func testAccRoleAssignment_orgUnit(data map[string]interface{}) string {
+func testAccRoleAssignment_orgUnit(data map[string]any) string {
 	return Nprintf(`
 data "googleworkspace_privileges" "privileges" {}
 

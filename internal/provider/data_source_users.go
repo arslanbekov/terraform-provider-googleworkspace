@@ -35,7 +35,7 @@ func dataSourceUsers() *schema.Resource {
 	}
 }
 
-func dataSourceUsersRead(ctx context.Context, d *schema.ResourceData, meta interface{}) diag.Diagnostics {
+func dataSourceUsersRead(ctx context.Context, d *schema.ResourceData, meta any) diag.Diagnostics {
 	client := meta.(*apiClient)
 
 	directoryService, diags := client.NewDirectoryService()
@@ -50,9 +50,7 @@ func dataSourceUsersRead(ctx context.Context, d *schema.ResourceData, meta inter
 
 	var result []*directory.User
 	err := usersService.List().Customer(client.Customer).Projection("full").Pages(ctx, func(resp *directory.Users) error {
-		for _, user := range resp.Users {
-			result = append(result, user)
-		}
+		result = append(result, resp.Users...)
 
 		return nil
 	})
@@ -70,8 +68,8 @@ func dataSourceUsersRead(ctx context.Context, d *schema.ResourceData, meta inter
 	return diags
 }
 
-func flattenUsers(users []*directory.User, client *apiClient) interface{} {
-	var result []interface{}
+func flattenUsers(users []*directory.User, client *apiClient) any {
+	var result []any
 
 	for _, user := range users {
 		result = append(result, flattenUser(user, client))
@@ -80,10 +78,10 @@ func flattenUsers(users []*directory.User, client *apiClient) interface{} {
 	return result
 }
 
-func flattenUser(user *directory.User, client *apiClient) interface{} {
+func flattenUser(user *directory.User, client *apiClient) any {
 	var diags diag.Diagnostics
 
-	customSchemas := []map[string]interface{}{}
+	customSchemas := []map[string]any{}
 	if len(user.CustomSchemas) > 0 {
 		customSchemas, diags = flattenCustomSchemas(user.CustomSchemas, client)
 		if diags.HasError() {
@@ -91,7 +89,7 @@ func flattenUser(user *directory.User, client *apiClient) interface{} {
 		}
 	}
 
-	result := map[string]interface{}{}
+	result := map[string]any{}
 	result["primary_email"] = user.PrimaryEmail
 	result["is_admin"] = user.IsAdmin
 	result["is_delegated_admin"] = user.IsDelegatedAdmin

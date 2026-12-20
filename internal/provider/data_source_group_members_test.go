@@ -21,7 +21,7 @@ func TestAccDataSourceGroupMembers(t *testing.T) {
 		t.Skip("GOOGLEWORKSPACE_DOMAIN needs to be set to run this test")
 	}
 
-	testGroupVals := map[string]interface{}{
+	testGroupVals := map[string]any{
 		"userEmail":  fmt.Sprintf("tf-test-%s@%s", acctest.RandString(10), domainName),
 		"groupEmail": fmt.Sprintf("tf-test-%s@%s", acctest.RandString(10), domainName),
 		"password":   acctest.RandString(10),
@@ -57,7 +57,7 @@ func TestAccDataSourceGroupMembersNested(t *testing.T) {
 		t.Skip("GOOGLEWORKSPACE_DOMAIN needs to be set to run this test")
 	}
 
-	testNestedGroupVals := map[string]interface{}{
+	testNestedGroupVals := map[string]any{
 		"userEmail":     fmt.Sprintf("tf-test-%s@%s", acctest.RandString(10), domainName),
 		"subUserEmail":  fmt.Sprintf("tf-test-%s@%s", acctest.RandString(10), domainName),
 		"groupEmail":    fmt.Sprintf("tf-test-%s@%s", acctest.RandString(10), domainName),
@@ -98,7 +98,7 @@ func TestAccDataSourceGroupMembersNested(t *testing.T) {
 	})
 }
 
-func testAccDataSourceGroupMembers(testGroupVals map[string]interface{}) string {
+func testAccDataSourceGroupMembers(testGroupVals map[string]any) string {
 	return Nprintf(`
 resource "googleworkspace_group" "my-group" {
   email = "%{groupEmail}"
@@ -127,7 +127,7 @@ data "googleworkspace_group_members" "my-group-members" {
 `, testGroupVals)
 }
 
-func testAccDataSourceNestedGroupMembers(testGroupVals map[string]interface{}) string {
+func testAccDataSourceNestedGroupMembers(testGroupVals map[string]any) string {
 	return Nprintf(`
 resource "googleworkspace_group" "parent-group" {
   email = "%{groupEmail}"

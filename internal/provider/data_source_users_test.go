@@ -22,7 +22,7 @@ func TestAccDataSourceUsers(t *testing.T) {
 		t.Skip("GOOGLEWORKSPACE_DOMAIN needs to be set to run this test")
 	}
 
-	testUserVals := map[string]interface{}{
+	testUserVals := map[string]any{
 		"domainName": domainName,
 		"userEmail":  fmt.Sprintf("tf-test-%s", acctest.RandString(10)),
 		"password":   acctest.RandString(10),
@@ -45,7 +45,7 @@ func TestAccDataSourceUsers(t *testing.T) {
 	})
 }
 
-func testAccDataSourceUsers(testUserVals map[string]interface{}) string {
+func testAccDataSourceUsers(testUserVals map[string]any) string {
 	return testAccResourceUser_full(testUserVals) + `
 
 data "googleworkspace_users" "users" {

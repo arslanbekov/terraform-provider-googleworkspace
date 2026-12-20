@@ -24,13 +24,10 @@ func TestAccResourceGroup_noImpersonation(t *testing.T) {
 		t.Skip("GOOGLEWORKSPACE_DOMAIN needs to be set to run this test")
 	}
 
-	impersonation := getTestImpersonatedUserFromEnv()
-	os.Unsetenv("GOOGLEWORKSPACE_IMPERSONATED_USER_EMAIL")
-	t.Cleanup(func() {
-		os.Setenv("GOOGLEWORKSPACE_IMPERSONATED_USER_EMAIL", impersonation)
-	})
+	// An empty value counts as unset for the provider; t.Setenv restores it afterwards.
+	t.Setenv("GOOGLEWORKSPACE_IMPERSONATED_USER_EMAIL", "")
 
-	testGroupVals := map[string]interface{}{
+	testGroupVals := map[string]any{
 		"domainName": domainName,
 		"email":      fmt.Sprintf("tf-test-%s", acctest.RandString(10)),
 	}
@@ -64,13 +61,10 @@ func TestAccResourceUser_noImpersonation(t *testing.T) {
 		t.Skip("GOOGLEWORKSPACE_DOMAIN needs to be set to run this test")
 	}
 
-	impersonation := getTestImpersonatedUserFromEnv()
-	os.Unsetenv("GOOGLEWORKSPACE_IMPERSONATED_USER_EMAIL")
-	t.Cleanup(func() {
-		os.Setenv("GOOGLEWORKSPACE_IMPERSONATED_USER_EMAIL", impersonation)
-	})
+	// An empty value counts as unset for the provider; t.Setenv restores it afterwards.
+	t.Setenv("GOOGLEWORKSPACE_IMPERSONATED_USER_EMAIL", "")
 
-	testUserVals := map[string]interface{}{
+	testUserVals := map[string]any{
 		"domainName": domainName,
 		"userEmail":  fmt.Sprintf("tf-test-%s", acctest.RandString(10)),
 		"password":   acctest.RandString(10),

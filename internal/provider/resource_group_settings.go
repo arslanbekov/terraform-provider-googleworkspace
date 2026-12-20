@@ -357,7 +357,7 @@ func resourceGroupSettings() *schema.Resource {
 	}
 }
 
-func resourceGroupSettingsCreate(ctx context.Context, d *schema.ResourceData, meta interface{}) diag.Diagnostics {
+func resourceGroupSettingsCreate(ctx context.Context, d *schema.ResourceData, meta any) diag.Diagnostics {
 	var diags diag.Diagnostics
 
 	// use the meta value to retrieve your client from the provider configure method
@@ -439,7 +439,7 @@ func resourceGroupSettingsCreate(ctx context.Context, d *schema.ResourceData, me
 		} else if retryErr != nil {
 			return fmt.Errorf("unexpected error during retries of %s: %s", cc.resourceType, retryErr)
 		} else {
-			cc.handleNewEtag(newGroupSettings.ServerResponse.Header.Get("Etag"))
+			cc.handleNewEtag(newGroupSettings.Header.Get("Etag"))
 		}
 
 		return fmt.Errorf("timed out while waiting for group settings to be updated")
@@ -454,7 +454,7 @@ func resourceGroupSettingsCreate(ctx context.Context, d *schema.ResourceData, me
 	return resourceGroupSettingsRead(ctx, d, meta)
 }
 
-func resourceGroupSettingsRead(ctx context.Context, d *schema.ResourceData, meta interface{}) diag.Diagnostics {
+func resourceGroupSettingsRead(ctx context.Context, d *schema.ResourceData, meta any) diag.Diagnostics {
 	var diags diag.Diagnostics
 
 	// use the meta value to retrieve your client from the provider configure method
@@ -472,7 +472,7 @@ func resourceGroupSettingsRead(ctx context.Context, d *schema.ResourceData, meta
 
 	group, err := groupsService.Get(d.Id()).Do()
 	if err != nil {
-		return diag.FromErr(err)
+		return handleNotFoundError(err, d, d.Id())
 	}
 
 	// Convert strings to bools
@@ -562,7 +562,7 @@ func resourceGroupSettingsRead(ctx context.Context, d *schema.ResourceData, meta
 	return diags
 }
 
-func resourceGroupSettingsUpdate(ctx context.Context, d *schema.ResourceData, meta interface{}) diag.Diagnostics {
+func resourceGroupSettingsUpdate(ctx context.Context, d *schema.ResourceData, meta any) diag.Diagnostics {
 	var diags diag.Diagnostics
 
 	// use the meta value to retrieve your client from the provider configure method
@@ -725,7 +725,7 @@ func resourceGroupSettingsUpdate(ctx context.Context, d *schema.ResourceData, me
 		} else if retryErr != nil {
 			return fmt.Errorf("unexpected error during retries of %s: %s", cc.resourceType, retryErr)
 		} else {
-			cc.handleNewEtag(newGroupSettings.ServerResponse.Header.Get("Etag"))
+			cc.handleNewEtag(newGroupSettings.Header.Get("Etag"))
 		}
 
 		return fmt.Errorf("timed out while waiting for group settings to be updated")
@@ -740,7 +740,7 @@ func resourceGroupSettingsUpdate(ctx context.Context, d *schema.ResourceData, me
 	return resourceGroupSettingsRead(ctx, d, meta)
 }
 
-func resourceGroupSettingsDelete(ctx context.Context, d *schema.ResourceData, meta interface{}) diag.Diagnostics {
+func resourceGroupSettingsDelete(ctx context.Context, d *schema.ResourceData, meta any) diag.Diagnostics {
 
 	log.Printf("[DEBUG] Removing Group Settings from state for %q", d.Id())
 

@@ -83,7 +83,7 @@ func resourceRole() *schema.Resource {
 	}
 }
 
-func resourceRoleCreate(ctx context.Context, d *schema.ResourceData, meta interface{}) diag.Diagnostics {
+func resourceRoleCreate(ctx context.Context, d *schema.ResourceData, meta any) diag.Diagnostics {
 	client := meta.(*apiClient)
 
 	directoryService, diags := client.NewDirectoryService()
@@ -109,7 +109,7 @@ func resourceRoleCreate(ctx context.Context, d *schema.ResourceData, meta interf
 	return resourceRoleRead(ctx, d, meta)
 }
 
-func resourceRoleUpdate(ctx context.Context, d *schema.ResourceData, meta interface{}) diag.Diagnostics {
+func resourceRoleUpdate(ctx context.Context, d *schema.ResourceData, meta any) diag.Diagnostics {
 	client := meta.(*apiClient)
 
 	directoryService, diags := client.NewDirectoryService()
@@ -134,7 +134,7 @@ func resourceRoleUpdate(ctx context.Context, d *schema.ResourceData, meta interf
 	return resourceRoleRead(ctx, d, meta)
 }
 
-func resourceRoleRead(ctx context.Context, d *schema.ResourceData, meta interface{}) diag.Diagnostics {
+func resourceRoleRead(ctx context.Context, d *schema.ResourceData, meta any) diag.Diagnostics {
 	client := meta.(*apiClient)
 
 	directoryService, diags := client.NewDirectoryService()
@@ -166,7 +166,7 @@ func resourceRoleRead(ctx context.Context, d *schema.ResourceData, meta interfac
 	return diags
 }
 
-func resourceRoleDelete(ctx context.Context, d *schema.ResourceData, meta interface{}) diag.Diagnostics {
+func resourceRoleDelete(ctx context.Context, d *schema.ResourceData, meta any) diag.Diagnostics {
 	var diags diag.Diagnostics
 
 	client := meta.(*apiClient)
@@ -201,7 +201,7 @@ func getRole(d *schema.ResourceData) *directory.Role {
 
 	privileges := d.Get("privileges").(*schema.Set)
 	for _, pMap := range privileges.List() {
-		priv := pMap.(map[string]interface{})
+		priv := pMap.(map[string]any)
 		role.RolePrivileges = append(role.RolePrivileges, &directory.RoleRolePrivileges{
 			PrivilegeName: priv["privilege_name"].(string),
 			ServiceId:     priv["service_id"].(string),
@@ -225,9 +225,9 @@ func setRole(d *schema.ResourceData, role *directory.Role) diag.Diagnostics {
 	d.Set("is_super_admin_role", role.IsSuperAdminRole)
 	d.Set("etag", role.Etag)
 
-	privileges := make([]interface{}, len(role.RolePrivileges))
+	privileges := make([]any, len(role.RolePrivileges))
 	for i, priv := range role.RolePrivileges {
-		privileges[i] = map[string]interface{}{
+		privileges[i] = map[string]any{
 			"service_id":     priv.ServiceId,
 			"privilege_name": priv.PrivilegeName,
 		}

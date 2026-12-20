@@ -63,7 +63,7 @@ func dataSourcePrivileges() *schema.Resource {
 	}
 }
 
-func dataSourcePrivilegesRead(ctx context.Context, d *schema.ResourceData, meta interface{}) diag.Diagnostics {
+func dataSourcePrivilegesRead(ctx context.Context, d *schema.ResourceData, meta any) diag.Diagnostics {
 	client := meta.(*apiClient)
 
 	directoryService, diags := client.NewDirectoryService()
@@ -91,14 +91,14 @@ func dataSourcePrivilegesRead(ctx context.Context, d *schema.ResourceData, meta 
 	return diags
 }
 
-func flattenAndPrunePrivileges(privileges []*directory.Privilege, duplicates map[string]bool) []interface{} {
-	var result []interface{}
+func flattenAndPrunePrivileges(privileges []*directory.Privilege, duplicates map[string]bool) []any {
+	var result []any
 	for _, priv := range privileges {
 		// these are the two fields passed to roles, so they are the fields
 		// considered in uniqueness
 		id := priv.PrivilegeName + ":" + priv.ServiceId
 		if !duplicates[id] {
-			result = append(result, map[string]interface{}{
+			result = append(result, map[string]any{
 				"service_id":           priv.ServiceId,
 				"etag":                 priv.Etag,
 				"is_org_unit_scopable": priv.IsOuScopable,

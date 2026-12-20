@@ -14,10 +14,22 @@ import (
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/logging"
 )
 
-func getValuesToScrub() []string {
-	return []string{
-		"accessToken",
-	}
+// scrubbedKeys are JSON keys whose values are replaced in debug logs, at any
+// depth and compared case-insensitively. They cover OAuth tokens, the user
+// password (sent in plain text unless hash_function is set) and
+// smtp_msa.password on Gmail send-as aliases.
+var scrubbedKeys = []string{
+	"accessToken",
+	"access_token",
+	"refreshToken",
+	"refresh_token",
+	"idToken",
+	"id_token",
+	"password",
+	"privateKey",
+	"private_key",
+	"clientSecret",
+	"client_secret",
 }
 
 type loggingTransport struct {
@@ -31,9 +43,11 @@ func (t *loggingTransport) RoundTrip(req *http.Request) (*http.Response, error) 
 		if err == nil {
 			prettyPrint, err := prettyPrintJsonLines(reqData)
 			if err != nil {
-				return nil, err
+				// A request whose body can't be scrubbed is not logged; logging must never fail the request.
+				log.Printf("[ERROR] %s API Request could not be formatted for logging: %v", t.name, err)
+			} else {
+				log.Printf("[DEBUG] "+logReqMsg, t.name, prettyPrint)
 			}
-			log.Printf("[DEBUG] "+logReqMsg, t.name, prettyPrint)
 		} else {
 			log.Printf("[ERROR] %s API Request error: %#v", t.name, err)
 		}
@@ -49,9 +63,10 @@ func (t *loggingTransport) RoundTrip(req *http.Request) (*http.Response, error) 
 		if err == nil {
 			prettyPrint, err := prettyPrintJsonLines(respData)
 			if err != nil {
-				return nil, err
+				log.Printf("[ERROR] %s API Response could not be formatted for logging: %v", t.name, err)
+			} else {
+				log.Printf("[DEBUG] "+logRespMsg, t.name, prettyPrint)
 			}
-			log.Printf("[DEBUG] "+logRespMsg, t.name, prettyPrint)
 		} else {
 			log.Printf("[ERROR] %s API Response error: %#v", t.name, err)
 		}
@@ -73,34 +88,53 @@ func prettyPrintJsonLines(b []byte) (string, error) {
 		if b := []byte(p); json.Valid(b) {
 			var out bytes.Buffer
 
-			var jsonMap map[string]interface{}
-			err := json.Unmarshal(b, &jsonMap)
+			var jsonVal any
+			err := json.Unmarshal(b, &jsonVal)
 			if err != nil {
 				return "", err
 			}
 
-			jsonMap = obfuscateValues(jsonMap)
-
-			b, err = json.Marshal(jsonMap)
+			b, err = json.Marshal(obfuscateValues(jsonVal))
 			if err != nil {
 				return "", err
 			}
 
-			json.Indent(&out, b, "", " ")
+			if err := json.Indent(&out, b, "", " "); err != nil {
+				return "", err
+			}
 			parts[i] = out.String()
 		}
 	}
 	return strings.Join(parts, "\n"), nil
 }
 
-func obfuscateValues(m map[string]interface{}) map[string]interface{} {
-	for _, v := range getValuesToScrub() {
-		if _, ok := m[v]; ok {
-			m[v] = "********"
+// obfuscateValues replaces the values of scrubbedKeys anywhere in a decoded
+// JSON value, including inside nested objects and arrays.
+func obfuscateValues(v any) any {
+	switch val := v.(type) {
+	case map[string]any:
+		for k, nested := range val {
+			if isScrubbedKey(k) {
+				val[k] = "********"
+				continue
+			}
+			val[k] = obfuscateValues(nested)
+		}
+	case []any:
+		for i, nested := range val {
+			val[i] = obfuscateValues(nested)
 		}
 	}
+	return v
+}
 
-	return m
+func isScrubbedKey(key string) bool {
+	for _, k := range scrubbedKeys {
+		if strings.EqualFold(k, key) {
+			return true
+		}
+	}
+	return false
 }
 
 const logReqMsg = `%s API Request Details:

@@ -33,9 +33,9 @@ func TestAccDataSourcePrivileges_basic(t *testing.T) {
 }
 
 func testAccDataSourcePrivileges() string {
-	return fmt.Sprintf(`
+	return `
 data "googleworkspace_privileges" "test" {}
-`)
+`
 }
 
 func testAccResourcePrivilegesCount(resource, attr string) resource.TestCheckFunc {
@@ -95,36 +95,36 @@ func TestDataSourcePrivileges_flattenAndPrune(t *testing.T) {
 			ServiceId:     "2",
 		},
 	}
-	expected := []interface{}{
-		map[string]interface{}{
+	expected := []any{
+		map[string]any{
 			"service_id":           "1",
 			"etag":                 "",
 			"is_org_unit_scopable": false,
 			"privilege_name":       "A",
 			"service_name":         "",
 		},
-		map[string]interface{}{
+		map[string]any{
 			"service_id":           "1",
 			"etag":                 "",
 			"is_org_unit_scopable": false,
 			"privilege_name":       "AA",
 			"service_name":         "",
 		},
-		map[string]interface{}{
+		map[string]any{
 			"service_id":           "1",
 			"etag":                 "",
 			"is_org_unit_scopable": false,
 			"privilege_name":       "AAA",
 			"service_name":         "",
 		},
-		map[string]interface{}{
+		map[string]any{
 			"service_id":           "1",
 			"etag":                 "",
 			"is_org_unit_scopable": false,
 			"privilege_name":       "AB",
 			"service_name":         "",
 		},
-		map[string]interface{}{
+		map[string]any{
 			"service_id":           "2",
 			"etag":                 "",
 			"is_org_unit_scopable": false,

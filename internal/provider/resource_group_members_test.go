@@ -23,7 +23,7 @@ func TestAccResourceGroupMembers_basic(t *testing.T) {
 		t.Skip("GOOGLEWORKSPACE_DOMAIN needs to be set to run this test")
 	}
 
-	testGroupVals := map[string]interface{}{
+	testGroupVals := map[string]any{
 		"userEmail":  fmt.Sprintf("tf-test-%s@%s", acctest.RandString(10), domainName),
 		"groupEmail": fmt.Sprintf("tf-test-%s@%s", acctest.RandString(10), domainName),
 		"password":   acctest.RandString(10),
@@ -38,7 +38,7 @@ func TestAccResourceGroupMembers_basic(t *testing.T) {
 		Steps: []resource.TestStep{
 			{
 				Config: testAccResourceGroupMembers_basic(testGroupVals),
-				Check: testAccCheckGoogleWorkspaceMembers(t, []map[string]interface{}{
+				Check: testAccCheckGoogleWorkspaceMembers(t, []map[string]any{
 					{
 						"email": testGroupVals["userEmail"],
 						"type":  "USER",
@@ -63,7 +63,7 @@ func TestAccResourceGroupMembers_empty(t *testing.T) {
 		t.Skip("GOOGLEWORKSPACE_DOMAIN needs to be set to run this test")
 	}
 
-	testGroupVals := map[string]interface{}{
+	testGroupVals := map[string]any{
 		"userEmail":  fmt.Sprintf("tf-test-%s@%s", acctest.RandString(10), domainName),
 		"groupEmail": fmt.Sprintf("tf-test-%s@%s", acctest.RandString(10), domainName),
 		"password":   acctest.RandString(10),
@@ -78,7 +78,7 @@ func TestAccResourceGroupMembers_empty(t *testing.T) {
 		Steps: []resource.TestStep{
 			{
 				Config: testAccResourceGroupMembers_basic(testGroupVals),
-				Check: testAccCheckGoogleWorkspaceMembers(t, []map[string]interface{}{
+				Check: testAccCheckGoogleWorkspaceMembers(t, []map[string]any{
 					{
 						"email": testGroupVals["userEmail"],
 						"type":  "USER",
@@ -92,7 +92,7 @@ func TestAccResourceGroupMembers_empty(t *testing.T) {
 			},
 			{
 				Config: testAccResourceGroupMembers_empty(testGroupVals),
-				Check:  testAccCheckGoogleWorkspaceMembers(t, []map[string]interface{}{}),
+				Check:  testAccCheckGoogleWorkspaceMembers(t, []map[string]any{}),
 			},
 			{
 				ResourceName: "googleworkspace_group_members.my-group-members",
@@ -111,7 +111,7 @@ func TestAccResourceGroupMembers_full(t *testing.T) {
 		t.Skip("GOOGLEWORKSPACE_DOMAIN needs to be set to run this test")
 	}
 
-	testGroupVals := map[string]interface{}{
+	testGroupVals := map[string]any{
 		"userEmail1": fmt.Sprintf("tf-test-%s@%s", acctest.RandString(10), domainName),
 		"userEmail2": fmt.Sprintf("tf-test-%s@%s", acctest.RandString(10), domainName),
 		"groupEmail": fmt.Sprintf("tf-test-%s@%s", acctest.RandString(10), domainName),
@@ -127,7 +127,7 @@ func TestAccResourceGroupMembers_full(t *testing.T) {
 		Steps: []resource.TestStep{
 			{
 				Config: testAccResourceGroupMembers_full(testGroupVals),
-				Check: testAccCheckGoogleWorkspaceMembers(t, []map[string]interface{}{
+				Check: testAccCheckGoogleWorkspaceMembers(t, []map[string]any{
 					{
 						"email": testGroupVals["userEmail1"],
 						"type":  "USER",
@@ -146,7 +146,7 @@ func TestAccResourceGroupMembers_full(t *testing.T) {
 			},
 			{
 				Config: testAccResourceGroupMembers_fullUpdate(testGroupVals),
-				Check: testAccCheckGoogleWorkspaceMembers(t, []map[string]interface{}{
+				Check: testAccCheckGoogleWorkspaceMembers(t, []map[string]any{
 					{
 						"email": testGroupVals["userEmail1"],
 						"type":  "USER",
@@ -205,7 +205,7 @@ func testAccResourceGroupMembersExists(resource string) resource.TestCheckFunc {
 	}
 }
 
-func testAccCheckGoogleWorkspaceMembers(t *testing.T, members []map[string]interface{}) resource.TestCheckFunc {
+func testAccCheckGoogleWorkspaceMembers(t *testing.T, members []map[string]any) resource.TestCheckFunc {
 	return func(s *terraform.State) error {
 		rs, ok := s.RootModule().Resources["googleworkspace_group_members.my-group-members"]
 		if !ok {
@@ -238,7 +238,7 @@ func testAccCheckGoogleWorkspaceMembers(t *testing.T, members []map[string]inter
 	}
 }
 
-func testAccResourceGroupMembers_basic(testGroupVals map[string]interface{}) string {
+func testAccResourceGroupMembers_basic(testGroupVals map[string]any) string {
 	return Nprintf(`
 resource "googleworkspace_group" "my-group" {
   email = "%{groupEmail}"
@@ -264,7 +264,7 @@ resource "googleworkspace_group_members" "my-group-members" {
 `, testGroupVals)
 }
 
-func testAccResourceGroupMembers_empty(testGroupVals map[string]interface{}) string {
+func testAccResourceGroupMembers_empty(testGroupVals map[string]any) string {
 	return Nprintf(`
 resource "googleworkspace_group" "my-group" {
   email = "%{groupEmail}"
@@ -286,7 +286,7 @@ resource "googleworkspace_group_members" "my-group-members" {
 `, testGroupVals)
 }
 
-func testAccResourceGroupMembers_full(testGroupVals map[string]interface{}) string {
+func testAccResourceGroupMembers_full(testGroupVals map[string]any) string {
 	return Nprintf(`
 resource "googleworkspace_group" "my-group" {
   email = "%{groupEmail}"
@@ -332,7 +332,7 @@ resource "googleworkspace_group_members" "my-group-members" {
 `, testGroupVals)
 }
 
-func testAccResourceGroupMembers_fullUpdate(testGroupVals map[string]interface{}) string {
+func testAccResourceGroupMembers_fullUpdate(testGroupVals map[string]any) string {
 	return Nprintf(`
 resource "googleworkspace_group" "my-group" {
   email = "%{groupEmail}"

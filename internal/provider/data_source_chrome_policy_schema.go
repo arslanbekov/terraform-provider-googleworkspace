@@ -162,7 +162,7 @@ func dataSourceChromePolicySchema() *schema.Resource {
 	}
 }
 
-func dataSourceChromePolicySchemaRead(ctx context.Context, d *schema.ResourceData, meta interface{}) diag.Diagnostics {
+func dataSourceChromePolicySchemaRead(ctx context.Context, d *schema.ResourceData, meta any) diag.Diagnostics {
 	client := meta.(*apiClient)
 
 	chromePolicyService, diags := client.NewChromePolicyService()
@@ -205,11 +205,11 @@ func dataSourceChromePolicySchemaRead(ctx context.Context, d *schema.ResourceDat
 	return nil
 }
 
-func flattenNotices(ns []*chromepolicy.GoogleChromePolicyVersionsV1PolicySchemaNoticeDescription) []interface{} {
-	result := make([]interface{}, len(ns))
+func flattenNotices(ns []*chromepolicy.GoogleChromePolicyVersionsV1PolicySchemaNoticeDescription) []any {
+	result := make([]any, len(ns))
 
 	for i, n := range ns {
-		obj := make(map[string]interface{})
+		obj := make(map[string]any)
 		obj["field"] = n.Field
 		obj["notice_value"] = n.NoticeValue
 		obj["notice_message"] = n.NoticeMessage
@@ -220,16 +220,16 @@ func flattenNotices(ns []*chromepolicy.GoogleChromePolicyVersionsV1PolicySchemaN
 	return result
 }
 
-func flattenEnumType(es []*chromepolicy.Proto2EnumDescriptorProto) []interface{} {
-	result := make([]interface{}, len(es))
+func flattenEnumType(es []*chromepolicy.Proto2EnumDescriptorProto) []any {
+	result := make([]any, len(es))
 
 	for i, e := range es {
-		obj := make(map[string]interface{})
+		obj := make(map[string]any)
 
 		obj["name"] = e.Name
-		values := make([]interface{}, len(e.Value))
+		values := make([]any, len(e.Value))
 		for j, v := range e.Value {
-			values[j] = map[string]interface{}{
+			values[j] = map[string]any{
 				"name":   v.Name,
 				"number": int(v.Number),
 			}
@@ -242,9 +242,9 @@ func flattenEnumType(es []*chromepolicy.Proto2EnumDescriptorProto) []interface{}
 	return result
 }
 
-func flattenDefinition(d *chromepolicy.Proto2FileDescriptorProto) []interface{} {
-	result := make([]interface{}, 1)
-	obj := make(map[string]interface{})
+func flattenDefinition(d *chromepolicy.Proto2FileDescriptorProto) []any {
+	result := make([]any, 1)
+	obj := make(map[string]any)
 
 	obj["name"] = d.Name
 	obj["package"] = d.Package
@@ -258,10 +258,10 @@ func flattenDefinition(d *chromepolicy.Proto2FileDescriptorProto) []interface{} 
 	return result
 }
 
-func flattenAdditionalTargetKeyNames(as []*chromepolicy.GoogleChromePolicyVersionsV1AdditionalTargetKeyName) []interface{} {
-	result := make([]interface{}, len(as))
+func flattenAdditionalTargetKeyNames(as []*chromepolicy.GoogleChromePolicyVersionsV1AdditionalTargetKeyName) []any {
+	result := make([]any, len(as))
 	for i, a := range as {
-		obj := make(map[string]interface{})
+		obj := make(map[string]any)
 		obj["key"] = a.Key
 		obj["key_description"] = a.KeyDescription
 		result[i] = obj

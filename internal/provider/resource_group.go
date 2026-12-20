@@ -102,7 +102,7 @@ func resourceGroup() *schema.Resource {
 	}
 }
 
-func resourceGroupCreate(ctx context.Context, d *schema.ResourceData, meta interface{}) diag.Diagnostics {
+func resourceGroupCreate(ctx context.Context, d *schema.ResourceData, meta any) diag.Diagnostics {
 	var diags diag.Diagnostics
 
 	// use the meta value to retrieve your client from the provider configure method
@@ -146,7 +146,7 @@ func resourceGroupCreate(ctx context.Context, d *schema.ResourceData, meta inter
 			return diags
 		}
 
-		for i := 0; i < aliases; i++ {
+		for i := range aliases {
 			aliasObj := directory.Alias{
 				Alias: d.Get(fmt.Sprintf("aliases.%d", i)).(string),
 			}
@@ -197,7 +197,7 @@ func resourceGroupCreate(ctx context.Context, d *schema.ResourceData, meta inter
 	return resourceGroupRead(ctx, d, meta)
 }
 
-func resourceGroupRead(ctx context.Context, d *schema.ResourceData, meta interface{}) diag.Diagnostics {
+func resourceGroupRead(ctx context.Context, d *schema.ResourceData, meta any) diag.Diagnostics {
 	var diags diag.Diagnostics
 
 	// use the meta value to retrieve your client from the provider configure method
@@ -232,7 +232,7 @@ func resourceGroupRead(ctx context.Context, d *schema.ResourceData, meta interfa
 	return diags
 }
 
-func resourceGroupUpdate(ctx context.Context, d *schema.ResourceData, meta interface{}) diag.Diagnostics {
+func resourceGroupUpdate(ctx context.Context, d *schema.ResourceData, meta any) diag.Diagnostics {
 	var diags diag.Diagnostics
 
 	// use the meta value to retrieve your client from the provider configure method
@@ -268,8 +268,8 @@ func resourceGroupUpdate(ctx context.Context, d *schema.ResourceData, meta inter
 	numInserts := 0
 	if d.HasChange("aliases") {
 		old, new := d.GetChange("aliases")
-		oldAliases := listOfInterfacestoStrings(old.([]interface{}))
-		newAliases := listOfInterfacestoStrings(new.([]interface{}))
+		oldAliases := listOfInterfacestoStrings(old.([]any))
+		newAliases := listOfInterfacestoStrings(new.([]any))
 
 		aliasesService, diags := GetGroupAliasService(groupsService)
 		if diags.HasError() {
@@ -351,7 +351,7 @@ func resourceGroupUpdate(ctx context.Context, d *schema.ResourceData, meta inter
 	return resourceGroupRead(ctx, d, meta)
 }
 
-func resourceGroupDelete(ctx context.Context, d *schema.ResourceData, meta interface{}) diag.Diagnostics {
+func resourceGroupDelete(ctx context.Context, d *schema.ResourceData, meta any) diag.Diagnostics {
 	var diags diag.Diagnostics
 
 	// use the meta value to retrieve your client from the provider configure method

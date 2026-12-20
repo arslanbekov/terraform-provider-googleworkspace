@@ -27,7 +27,7 @@ func dataSourceOrgUnit() *schema.Resource {
 	}
 }
 
-func dataSourceOrgUnitRead(ctx context.Context, d *schema.ResourceData, meta interface{}) diag.Diagnostics {
+func dataSourceOrgUnitRead(ctx context.Context, d *schema.ResourceData, meta any) diag.Diagnostics {
 	if d.Get("org_unit_id") != "" {
 		d.SetId(d.Get("org_unit_id").(string))
 	} else {

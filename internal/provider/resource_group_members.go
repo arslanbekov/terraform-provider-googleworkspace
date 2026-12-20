@@ -21,7 +21,7 @@ import (
 const deliverySettingsDefault = "ALL_MAIL"
 
 type MemberChange struct {
-	Old, New map[string]interface{}
+	Old, New map[string]any
 }
 
 func resourceGroupMembers() *schema.Resource {
@@ -134,7 +134,7 @@ func resourceGroupMembers() *schema.Resource {
 	}
 }
 
-func resourceGroupMembersCreate(ctx context.Context, d *schema.ResourceData, meta interface{}) diag.Diagnostics {
+func resourceGroupMembersCreate(ctx context.Context, d *schema.ResourceData, meta any) diag.Diagnostics {
 	var diags diag.Diagnostics
 
 	// use the meta value to retrieve your client from the provider configure method
@@ -155,7 +155,7 @@ func resourceGroupMembersCreate(ctx context.Context, d *schema.ResourceData, met
 
 	members := d.Get("members").(*schema.Set)
 	for _, mMap := range members.List() {
-		memb := mMap.(map[string]interface{})
+		memb := mMap.(map[string]any)
 
 		memberObj := directory.Member{
 			Email:            memb["email"].(string),
@@ -177,7 +177,7 @@ func resourceGroupMembersCreate(ctx context.Context, d *schema.ResourceData, met
 	return resourceGroupMembersRead(ctx, d, meta)
 }
 
-func resourceGroupMembersRead(ctx context.Context, d *schema.ResourceData, meta interface{}) diag.Diagnostics {
+func resourceGroupMembersRead(ctx context.Context, d *schema.ResourceData, meta any) diag.Diagnostics {
 	var diags diag.Diagnostics
 
 	// use the meta value to retrieve your client from the provider configure method
@@ -205,9 +205,7 @@ func resourceGroupMembersRead(ctx context.Context, d *schema.ResourceData, meta 
 	membersCall := membersService.List(groupId).MaxResults(200).IncludeDerivedMembership(includeDerivedMembership)
 
 	err := membersCall.Pages(ctx, func(resp *directory.Members) error {
-		for _, member := range resp.Members {
-			result = append(result, member)
-		}
+		result = append(result, resp.Members...)
 
 		return nil
 	})
@@ -217,14 +215,14 @@ func resourceGroupMembersRead(ctx context.Context, d *schema.ResourceData, meta 
 
 	configMembers := d.Get("members").(*schema.Set)
 
-	members := make([]interface{}, len(result))
+	members := make([]any, len(result))
 	for i, member := range result {
 
 		// Use value if present or default as "delivery_settings" is not provided by API
 		deliverySettings := deliverySettingsDefault
 
 		for _, cm := range configMembers.List() {
-			cMem := cm.(map[string]interface{})
+			cMem := cm.(map[string]any)
 			if cMem["email"].(string) == member.Email {
 				if cMem["delivery_settings"] == "" {
 					continue
@@ -235,7 +233,7 @@ func resourceGroupMembersRead(ctx context.Context, d *schema.ResourceData, meta 
 			}
 		}
 
-		members[i] = map[string]interface{}{
+		members[i] = map[string]any{
 			"email":             member.Email,
 			"role":              member.Role,
 			"type":              member.Type,
@@ -259,7 +257,7 @@ func resourceGroupMembersRead(ctx context.Context, d *schema.ResourceData, meta 
 	return diags
 }
 
-func resourceGroupMembersUpdate(ctx context.Context, d *schema.ResourceData, meta interface{}) diag.Diagnostics {
+func resourceGroupMembersUpdate(ctx context.Context, d *schema.ResourceData, meta any) diag.Diagnostics {
 	var diags diag.Diagnostics
 
 	// use the meta value to retrieve your client from the provider configure method
@@ -281,12 +279,12 @@ func resourceGroupMembersUpdate(ctx context.Context, d *schema.ResourceData, met
 	o, n := d.GetChange("members")
 	vals := make(map[string]*MemberChange)
 	for _, raw := range o.(*schema.Set).List() {
-		obj := raw.(map[string]interface{})
+		obj := raw.(map[string]any)
 		k := obj["email"].(string)
 		vals[k] = &MemberChange{Old: obj}
 	}
 	for _, raw := range n.(*schema.Set).List() {
-		obj := raw.(map[string]interface{})
+		obj := raw.(map[string]any)
 		k := obj["email"].(string)
 		if _, ok := vals[k]; !ok {
 			vals[k] = &MemberChange{}
@@ -346,7 +344,7 @@ func resourceGroupMembersUpdate(ctx context.Context, d *schema.ResourceData, met
 	return resourceGroupMembersRead(ctx, d, meta)
 }
 
-func resourceGroupMembersDelete(ctx context.Context, d *schema.ResourceData, meta interface{}) diag.Diagnostics {
+func resourceGroupMembersDelete(ctx context.Context, d *schema.ResourceData, meta any) diag.Diagnostics {
 	var diags diag.Diagnostics
 
 	// use the meta value to retrieve your client from the provider configure method
@@ -367,7 +365,7 @@ func resourceGroupMembersDelete(ctx context.Context, d *schema.ResourceData, met
 	}
 
 	for _, raw := range members.List() {
-		member := raw.(map[string]interface{})
+		member := raw.(map[string]any)
 		memberKey := member["id"].(string)
 		err := membersService.Delete(groupId, memberKey).Do()
 		if err != nil {
@@ -381,7 +379,7 @@ func resourceGroupMembersDelete(ctx context.Context, d *schema.ResourceData, met
 	return diags
 }
 
-func resourceGroupMembersImport(ctx context.Context, d *schema.ResourceData, meta interface{}) ([]*schema.ResourceData, error) {
+func resourceGroupMembersImport(ctx context.Context, d *schema.ResourceData, meta any) ([]*schema.ResourceData, error) {
 	parts := strings.Split(d.Id(), "/")
 
 	// id is of format "groups/<group_id>"

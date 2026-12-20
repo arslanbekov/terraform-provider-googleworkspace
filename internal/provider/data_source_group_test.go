@@ -21,7 +21,7 @@ func TestAccDataSourceGroup_withId(t *testing.T) {
 		t.Skip("GOOGLEWORKSPACE_DOMAIN needs to be set to run this test")
 	}
 
-	testGroupVals := map[string]interface{}{
+	testGroupVals := map[string]any{
 		"domainName": domainName,
 		"email":      fmt.Sprintf("tf-test-%s", acctest.RandString(10)),
 	}
@@ -52,7 +52,7 @@ func TestAccDataSourceGroup_withEmail(t *testing.T) {
 		t.Skip("GOOGLEWORKSPACE_DOMAIN needs to be set to run this test")
 	}
 
-	testGroupVals := map[string]interface{}{
+	testGroupVals := map[string]any{
 		"domainName": domainName,
 		"email":      fmt.Sprintf("tf-test-%s", acctest.RandString(10)),
 		"password":   acctest.RandString(10),
@@ -75,7 +75,7 @@ func TestAccDataSourceGroup_withEmail(t *testing.T) {
 	})
 }
 
-func testAccDataSourceGroup_withId(testGroupVals map[string]interface{}) string {
+func testAccDataSourceGroup_withId(testGroupVals map[string]any) string {
 	return Nprintf(`
 resource "googleworkspace_group" "my-new-group" {
   email = "%{email}@%{domainName}"
@@ -87,7 +87,7 @@ data "googleworkspace_group" "my-new-group" {
 `, testGroupVals)
 }
 
-func testAccDataSourceGroup_withEmail(testGroupVals map[string]interface{}) string {
+func testAccDataSourceGroup_withEmail(testGroupVals map[string]any) string {
 	return Nprintf(`
 resource "googleworkspace_group" "my-new-group" {
   email = "%{email}@%{domainName}"

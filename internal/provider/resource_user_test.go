@@ -23,7 +23,7 @@ func TestAccResourceUser_basic(t *testing.T) {
 		t.Skip("GOOGLEWORKSPACE_DOMAIN needs to be set to run this test")
 	}
 
-	testUserVals := map[string]interface{}{
+	testUserVals := map[string]any{
 		"domainName": domainName,
 		"userEmail":  fmt.Sprintf("tf-test-%s", acctest.RandString(10)),
 		"password":   acctest.RandString(10),
@@ -96,7 +96,7 @@ func TestAccResourceUser_noPassword(t *testing.T) {
 		t.Skip("GOOGLEWORKSPACE_DOMAIN needs to be set to run this test")
 	}
 
-	testUserVals := map[string]interface{}{
+	testUserVals := map[string]any{
 		"domainName": domainName,
 		"userEmail":  fmt.Sprintf("tf-test-%s", acctest.RandString(10)),
 	}
@@ -122,7 +122,7 @@ func TestAccResourceUser_full(t *testing.T) {
 		t.Skip("GOOGLEWORKSPACE_DOMAIN needs to be set to run this test")
 	}
 
-	testUserVals := map[string]interface{}{
+	testUserVals := map[string]any{
 		"domainName": domainName,
 		"userEmail":  fmt.Sprintf("tf-test-%s", acctest.RandString(10)),
 	}
@@ -162,7 +162,7 @@ func TestAccResourceUser_isAdmin(t *testing.T) {
 		t.Skip("GOOGLEWORKSPACE_DOMAIN needs to be set to run this test")
 	}
 
-	testUserVals := map[string]interface{}{
+	testUserVals := map[string]any{
 		"domainName": domainName,
 		"userEmail":  fmt.Sprintf("tf-test-%s", acctest.RandString(10)),
 		"password":   acctest.RandString(10),
@@ -204,7 +204,7 @@ func TestAccResourceUser_gone(t *testing.T) {
 		t.Skip("GOOGLEWORKSPACE_DOMAIN needs to be set to run this test")
 	}
 
-	testUserVals := map[string]interface{}{
+	testUserVals := map[string]any{
 		"domainName": domainName,
 		"userEmail":  fmt.Sprintf("tf-test-%s", acctest.RandString(10)),
 		"password":   acctest.RandString(10),
@@ -255,7 +255,7 @@ func TestAccResourceUser_customSchemasAllTypes(t *testing.T) {
 		t.Skip("GOOGLEWORKSPACE_DOMAIN needs to be set to run this test")
 	}
 
-	testUserVals := map[string]interface{}{
+	testUserVals := map[string]any{
 		"domainName": domainName,
 		"userEmail":  fmt.Sprintf("tf-test-%s", acctest.RandString(10)),
 		"password":   acctest.RandString(10),
@@ -287,7 +287,7 @@ func TestAccResourceUser_customSchemasMultiple(t *testing.T) {
 		t.Skip("GOOGLEWORKSPACE_DOMAIN needs to be set to run this test")
 	}
 
-	testUserVals := map[string]interface{}{
+	testUserVals := map[string]any{
 		"domainName": domainName,
 		"userEmail":  fmt.Sprintf("tf-test-%s", acctest.RandString(10)),
 		"password":   acctest.RandString(10),
@@ -310,7 +310,7 @@ func TestAccResourceUser_customSchemasMultiple(t *testing.T) {
 	})
 }
 
-func testAccResourceUser_basic(testUserVals map[string]interface{}) string {
+func testAccResourceUser_basic(testUserVals map[string]any) string {
 	return Nprintf(`
 resource "googleworkspace_user" "my-new-user" {
   primary_email = "%{userEmail}@%{domainName}"
@@ -328,7 +328,7 @@ resource "googleworkspace_user" "my-new-user" {
 `, testUserVals)
 }
 
-func testAccResourceUser_noPassword(testUserVals map[string]interface{}) string {
+func testAccResourceUser_noPassword(testUserVals map[string]any) string {
 	return Nprintf(`
 resource "googleworkspace_user" "my-new-user" {
   primary_email = "%{userEmail}@%{domainName}"
@@ -341,7 +341,7 @@ resource "googleworkspace_user" "my-new-user" {
 `, testUserVals)
 }
 
-func testAccResourceUser_full(testUserVals map[string]interface{}) string {
+func testAccResourceUser_full(testUserVals map[string]any) string {
 	return Nprintf(`
 resource "googleworkspace_schema" "my-schema" {
   schema_name = "%{userEmail}-schema"
@@ -493,7 +493,7 @@ resource "googleworkspace_user" "my-new-user" {
 `, testUserVals)
 }
 
-func testAccResourceUser_fullUpdate(testUserVals map[string]interface{}) string {
+func testAccResourceUser_fullUpdate(testUserVals map[string]any) string {
 	return Nprintf(`
 resource "googleworkspace_schema" "my-schema" {
   schema_name = "%{userEmail}-schema"
@@ -631,7 +631,7 @@ resource "googleworkspace_user" "my-new-user" {
 `, testUserVals)
 }
 
-func testAccResourceUser_isAdmin(testUserVals map[string]interface{}, isAdmin string) string {
+func testAccResourceUser_isAdmin(testUserVals map[string]any, isAdmin string) string {
 	testUserVals["isAdmin"] = isAdmin
 
 	return Nprintf(`
@@ -649,7 +649,7 @@ resource "googleworkspace_user" "my-new-user" {
 `, testUserVals)
 }
 
-func testAccResourceUser_suspended(testUserVals map[string]interface{}) string {
+func testAccResourceUser_suspended(testUserVals map[string]any) string {
 	return Nprintf(`
 resource "googleworkspace_user" "my-new-user" {
   primary_email = "%{userEmail}@%{domainName}"
@@ -686,7 +686,7 @@ resource "googleworkspace_user" "my-new-user" {
 //`, testUserVals)
 //}
 
-func testAccResourceUser_customSchemaAllTypes(testUserVals map[string]interface{}) string {
+func testAccResourceUser_customSchemaAllTypes(testUserVals map[string]any) string {
 	return Nprintf(`
 resource "googleworkspace_schema" "my-schema" {
   schema_name = "%{userEmail}-schema"
@@ -761,7 +761,7 @@ resource "googleworkspace_user" "my-new-user" {
 `, testUserVals)
 }
 
-func testAccResourceUser_customSchemaMultiple(testUserVals map[string]interface{}) string {
+func testAccResourceUser_customSchemaMultiple(testUserVals map[string]any) string {
 	return Nprintf(`
 resource "googleworkspace_schema" "bar-schema" {
   schema_name = "%{userEmail}-bar-schema"

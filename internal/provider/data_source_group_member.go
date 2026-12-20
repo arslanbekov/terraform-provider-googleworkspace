@@ -27,7 +27,7 @@ func dataSourceGroupMember() *schema.Resource {
 	}
 }
 
-func dataSourceGroupMemberRead(ctx context.Context, d *schema.ResourceData, meta interface{}) diag.Diagnostics {
+func dataSourceGroupMemberRead(ctx context.Context, d *schema.ResourceData, meta any) diag.Diagnostics {
 	if d.Get("member_id") != "" {
 		groupId := d.Get("group_id").(string)
 		memberId := d.Get("member_id").(string)

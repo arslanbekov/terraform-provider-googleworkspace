@@ -157,8 +157,8 @@ func New(version string) func() *schema.Provider {
 	}
 }
 
-func configure(version string, p *schema.Provider) func(context.Context, *schema.ResourceData) (interface{}, diag.Diagnostics) {
-	return func(ctx context.Context, d *schema.ResourceData) (interface{}, diag.Diagnostics) {
+func configure(version string, p *schema.Provider) func(context.Context, *schema.ResourceData) (any, diag.Diagnostics) {
+	return func(ctx context.Context, d *schema.ResourceData) (any, diag.Diagnostics) {
 		var diags diag.Diagnostics
 		config := apiClient{}
 
@@ -190,7 +190,7 @@ func configure(version string, p *schema.Provider) func(context.Context, *schema
 		}
 
 		// Get scopes
-		scopes := d.Get("oauth_scopes").([]interface{})
+		scopes := d.Get("oauth_scopes").([]any)
 		if len(scopes) > 0 {
 			config.ClientScopes = make([]string, len(scopes))
 		}
@@ -213,7 +213,7 @@ func configure(version string, p *schema.Provider) func(context.Context, *schema
 	}
 }
 
-func validateCredentials(v interface{}, p cty.Path) diag.Diagnostics {
+func validateCredentials(v any, p cty.Path) diag.Diagnostics {
 	var diags diag.Diagnostics
 
 	if v == nil || v.(string) == "" {
@@ -228,7 +228,7 @@ func validateCredentials(v interface{}, p cty.Path) diag.Diagnostics {
 	if _, err := os.Stat(path); err == nil {
 		return diags
 	}
-	if _, err := googleoauth.CredentialsFromJSON(context.Background(), []byte(creds)); err != nil {
+	if _, err := credentialsFromJSON(context.Background(), []byte(creds), googleoauth.CredentialsParams{}); err != nil {
 		diags = append(diags, diag.Diagnostic{
 			Severity:      diag.Error,
 			Summary:       fmt.Sprintf("JSON credentials are not valid: %s", err),
