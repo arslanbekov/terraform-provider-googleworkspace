@@ -3,12 +3,12 @@
 page_title: "googleworkspace_user_delegate Resource - terraform-provider-googleworkspace"
 subcategory: ""
 description: |-
-  User Delegate resource manages delagation of access to a Gmail user mailbox. User Delegate resides under the https://www.googleapis.com/auth/gmail.settings.sharing client scope.
+  User Delegate resource manages delegation of access to a Gmail user mailbox. User Delegate resides under the https://www.googleapis.com/auth/gmail.settings.sharing client scope.
 ---
 
 # googleworkspace_user_delegate (Resource)
 
-User Delegate resource manages delagation of access to a Gmail user mailbox. User Delegate resides under the `https://www.googleapis.com/auth/gmail.settings.sharing` client scope.
+User Delegate resource manages delegation of access to a Gmail user mailbox. User Delegate resides under the `https://www.googleapis.com/auth/gmail.settings.sharing` client scope.
 
 
 

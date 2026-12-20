@@ -1,4 +1,63 @@
-## 0.8.0 (Unreleased)
+# Changelog
+
+Releases 1.0.0 and later are published as `arslanbekov/googleworkspace`. Entries up to 0.7.0 are from the archived `hashicorp/googleworkspace` provider.
+
+## Unreleased
+
+SECURITY:
+
+* build: release binaries are now built with the latest Go release. Releases up to 1.0.2 were built with Go 1.26.0, which has known vulnerabilities in `net/http` and `crypto/x509` that are fixed in later Go patch releases.
+* provider: debug logs (`TF_LOG=DEBUG`) no longer contain the `googleworkspace_user` password or `googleworkspace_gmail_send_as_alias` `smtp_msa.password`. Secret values are now hidden at any depth of a request or response body, not only a top-level `accessToken`. A body that can't be formatted is no longer logged, and no longer fails the API request.
+
+BUG FIXES:
+
+* provider: `googleworkspace_gmail_send_as_alias` and `googleworkspace_user_delegate` now keep `access_token` and `service_account` when they impersonate the mailbox owner, so they work with access-token authentication.
+* directory: `googleworkspace_org_unit` no longer ignores errors while waiting for a new org unit to become consistent.
+* chrome policy: each value in `schema_values` is validated and read back against its own field, instead of against every field in the policy message. Policies whose fields have different types no longer fail validation ([upstream #471](https://github.com/hashicorp/terraform-provider-googleworkspace/issues/471))
+* chrome policy: integer values for 32-bit fields (`TYPE_INT32`, `TYPE_UINT32` and similar) no longer always fail validation.
+* groups settings: `googleworkspace_group_settings` is removed from state when its group no longer exists, instead of failing the refresh.
+* docs: `googleworkspace_gmail_send_as_alias` names the correct OAuth scopes ([upstream #346](https://github.com/hashicorp/terraform-provider-googleworkspace/issues/346))
+* provider: fixed sorting of numeric values in list comparisons.
+
+IMPROVEMENTS:
+
+* provider: the `credentials` JSON is checked against the supported credential types (`service_account`, `authorized_user`, `impersonated_service_account`, `external_account`, `external_account_authorized_user`) instead of using the deprecated, unvalidated `google.CredentialsFromJSON`.
+* directory: `googleworkspace_role_assignment.assignee_type` and `googleworkspace_org_unit.block_inheritance` are marked deprecated, because the Directory API ignores both.
+* docs: the provider page lists the default OAuth scopes and notes that `on_delete_data_transfer` needs the `admin.datatransfer` scope, which is not a default.
+* Updated all Go dependencies, including `google.golang.org/api` v0.319.0.
+
+## 1.0.2 (December 4, 2026)
+
+BUG FIXES:
+
+* directory: `googleworkspace_group_member` adopts a membership that already exists when the insert returns `409` instead of failing ([#19](https://github.com/arslanbekov/terraform-provider-googleworkspace/pull/19))
+
+IMPROVEMENTS:
+
+* Updated Go dependencies, including `terraform-plugin-sdk` v2.41 and `terraform-plugin-docs` v0.25 ([#21](https://github.com/arslanbekov/terraform-provider-googleworkspace/pull/21))
+
+## 1.0.1 (March 26, 2026)
+
+BUG FIXES:
+
+* directory: `googleworkspace_user` only keeps the `custom_schemas` declared in the configuration, so schemas set outside Terraform no longer cause drift.
+* docs: added the `googleworkspace_user_delegate` resource page.
+
+## 1.0.0 (March 26, 2026)
+
+First release as `arslanbekov/googleworkspace`.
+
+BUG FIXES:
+
+* directory: fixed perpetual diff on `googleworkspace_user.custom_schemas` by sorting schemas by name ([upstream #121](https://github.com/hashicorp/terraform-provider-googleworkspace/issues/121))
+* provider: credential validation errors no longer include the service account JSON
+* directory: a `json.Marshal` failure in the `custom_schemas` diff suppression no longer crashes Terraform
+* provider: eventual consistency checks use `>=` instead of `==`
+
+IMPROVEMENTS:
+
+* Go 1.26 and current versions of all dependencies
+
 ## 0.7.0 (June 10, 2022)
 
 FEATURES:

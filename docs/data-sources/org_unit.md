@@ -31,7 +31,7 @@ data "googleworkspace_org_unit" "org" {
 
 ### Read-Only
 
-- `block_inheritance` (Boolean) Determines if a sub-organizational unit can inherit the settings of the parent organization. False means a sub-organizational unit inherits the settings of the nearest parent organizational unit. For more information on inheritance and users in an organization structure, see the [administration help center](https://support.google.com/a/answer/4352075).
+- `block_inheritance` (Boolean) The Directory API ignores this field. Determines if a sub-organizational unit can inherit the settings of the parent organization. False means a sub-organizational unit inherits the settings of the nearest parent organizational unit. For more information on inheritance and users in an organization structure, see the [administration help center](https://support.google.com/a/answer/4352075).
 - `description` (String) Description of the organizational unit.
 - `etag` (String) ETag of the resource.
 - `id` (String) The ID of this resource.

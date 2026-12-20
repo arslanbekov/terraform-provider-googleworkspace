@@ -3,12 +3,12 @@
 page_title: "googleworkspace_gmail_send_as_alias Resource - terraform-provider-googleworkspace"
 subcategory: ""
 description: |-
-  Gmail Send As Alias resource in the Terraform Googleworkspace provider. Please ensure the Gmail API is enabled for your workspace and that the user being configured has a Gmail license. Gmail Send As Alias resides under the https://www.googleapis.com/auth/gmail.settings client scope.
+  Gmail Send As Alias resource in the Terraform Googleworkspace provider. Please ensure the Gmail API is enabled for your workspace and that the user being configured has a Gmail license. Creating, verifying and deleting an alias requires the https://www.googleapis.com/auth/gmail.settings.sharing client scope; reading and updating also accept https://www.googleapis.com/auth/gmail.settings.basic.
 ---
 
 # googleworkspace_gmail_send_as_alias (Resource)
 
-Gmail Send As Alias resource in the Terraform Googleworkspace provider. Please ensure the Gmail API is enabled for your workspace and that the user being configured has a Gmail license. Gmail Send As Alias resides under the `https://www.googleapis.com/auth/gmail.settings` client scope.
+Gmail Send As Alias resource in the Terraform Googleworkspace provider. Please ensure the Gmail API is enabled for your workspace and that the user being configured has a Gmail license. Creating, verifying and deleting an alias requires the `https://www.googleapis.com/auth/gmail.settings.sharing` client scope; reading and updating also accept `https://www.googleapis.com/auth/gmail.settings.basic`.
 
 ## Example Usage
 
@@ -77,6 +77,8 @@ Optional:
 ## Import
 
 Import is supported using the following syntax:
+
+The [`terraform import` command](https://developer.hashicorp.com/terraform/cli/commands/import) can be used, for example:
 
 ```shell
 # Copyright (c) HashiCorp, Inc.
