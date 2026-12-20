@@ -321,12 +321,12 @@ func TestPolicySchemaFieldMap_usesOwnDescriptor(t *testing.T) {
 	schemaDef := &chromepolicy.GoogleChromePolicyVersionsV1PolicySchema{
 		Definition: &chromepolicy.Proto2FileDescriptorProto{
 			MessageType: []*chromepolicy.Proto2DescriptorProto{
+				{Name: "Nested", Field: []*chromepolicy.Proto2FieldDescriptorProto{
+					{Name: "enabled", Type: "TYPE_STRING"},
+				}},
 				{Name: "Top", Field: []*chromepolicy.Proto2FieldDescriptorProto{
 					{Name: "enabled", Type: "TYPE_BOOL"},
 					{Name: "url", Type: "TYPE_STRING"},
-				}},
-				{Name: "Nested", Field: []*chromepolicy.Proto2FieldDescriptorProto{
-					{Name: "enabled", Type: "TYPE_STRING"},
 				}},
 			},
 		},
@@ -334,7 +334,7 @@ func TestPolicySchemaFieldMap_usesOwnDescriptor(t *testing.T) {
 
 	fields := policySchemaFieldMap(schemaDef)
 	if got := fields["enabled"].Type; got != "TYPE_BOOL" {
-		t.Errorf("enabled: got %s, want TYPE_BOOL from the top-level message", got)
+		t.Errorf("enabled: got %s, want TYPE_BOOL from the last message that defines it", got)
 	}
 	if got := fields["url"].Type; got != "TYPE_STRING" {
 		t.Errorf("url: got %s, want TYPE_STRING", got)

@@ -451,10 +451,19 @@ func resourceGroupSettingsCreate(ctx context.Context, d *schema.ResourceData, me
 
 	log.Printf("[DEBUG] Finished creating Group Settings %q: %#v", d.Id(), email)
 
-	return resourceGroupSettingsRead(ctx, d, meta)
+	return readGroupSettings(ctx, d, meta, false)
 }
 
+// resourceGroupSettingsRead refreshes state: if the group no longer exists,
+// the resource is removed from state.
 func resourceGroupSettingsRead(ctx context.Context, d *schema.ResourceData, meta any) diag.Diagnostics {
+	return readGroupSettings(ctx, d, meta, true)
+}
+
+// readGroupSettings reads the settings into d. A 404 removes the resource from
+// state only when removeIfGone is set; after a create or update, and for the
+// data source, it is an error.
+func readGroupSettings(ctx context.Context, d *schema.ResourceData, meta any, removeIfGone bool) diag.Diagnostics {
 	var diags diag.Diagnostics
 
 	// use the meta value to retrieve your client from the provider configure method
@@ -472,7 +481,10 @@ func resourceGroupSettingsRead(ctx context.Context, d *schema.ResourceData, meta
 
 	group, err := groupsService.Get(d.Id()).Do()
 	if err != nil {
-		return handleNotFoundError(err, d, d.Id())
+		if removeIfGone {
+			return handleNotFoundError(err, d, d.Id())
+		}
+		return diag.FromErr(err)
 	}
 
 	// Convert strings to bools
@@ -737,7 +749,7 @@ func resourceGroupSettingsUpdate(ctx context.Context, d *schema.ResourceData, me
 
 	log.Printf("[DEBUG] Finished updating Group Settings %q: %#v", d.Id(), email)
 
-	return resourceGroupSettingsRead(ctx, d, meta)
+	return readGroupSettings(ctx, d, meta, false)
 }
 
 func resourceGroupSettingsDelete(ctx context.Context, d *schema.ResourceData, meta any) diag.Diagnostics {

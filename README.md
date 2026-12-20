@@ -83,7 +83,9 @@ To pick up a new release, run `terraform init -upgrade`.
 The resource schemas are compatible. Point your configuration at this provider, then move existing state over:
 
 ```bash
-# 1. Change `source` in required_providers to "arslanbekov/googleworkspace"
+# 1. In required_providers, set source = "arslanbekov/googleworkspace"
+#    and version = "~> 1.0". This fork's releases start at 1.0.0,
+#    so an old constraint such as "~> 0.7" matches none of them.
 terraform init -upgrade
 
 # 2. Re-point resources already in state
@@ -118,7 +120,7 @@ Building from source requires [Go](https://go.dev/doc/install) >= 1.26.
 ```sh
 git clone https://github.com/arslanbekov/terraform-provider-googleworkspace.git
 cd terraform-provider-googleworkspace
-make build      # installs the provider binary into $(go env GOPATH)/bin
+make build      # go install: the binary goes to $(go env GOBIN), or $(go env GOPATH)/bin if GOBIN is unset
 ```
 
 To use a local build, add a [`dev_overrides`](https://developer.hashicorp.com/terraform/cli/config/config-file#development-overrides-for-provider-developers) block for `registry.terraform.io/arslanbekov/googleworkspace` to your `~/.terraformrc`.

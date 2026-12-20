@@ -7,7 +7,7 @@ Releases 1.0.0 and later are published as `arslanbekov/googleworkspace`. Entries
 SECURITY:
 
 * build: release binaries are now built with the latest Go release. Releases up to 1.0.2 were built with Go 1.26.0, which has known vulnerabilities in `net/http` and `crypto/x509` that are fixed in later Go patch releases.
-* provider: debug logs (`TF_LOG=DEBUG`) no longer contain the `googleworkspace_user` password or `googleworkspace_gmail_send_as_alias` `smtp_msa.password`. Secret values are now hidden at any depth of a request or response body, not only a top-level `accessToken`. A body that can't be formatted is no longer logged, and no longer fails the API request.
+* provider: debug logs (`TF_LOG=DEBUG`) no longer contain the `googleworkspace_user` password or `googleworkspace_gmail_send_as_alias` `smtp_msa.password`. Secret values are now hidden at any depth of a request or response body, including pretty-printed and chunked responses, not only a top-level `accessToken`. A body that can't be formatted is no longer logged, and no longer fails the API request.
 
 BUG FIXES:
 
@@ -15,7 +15,8 @@ BUG FIXES:
 * directory: `googleworkspace_org_unit` no longer ignores errors while waiting for a new org unit to become consistent.
 * chrome policy: each value in `schema_values` is validated and read back against its own field, instead of against every field in the policy message. Policies whose fields have different types no longer fail validation ([upstream #471](https://github.com/hashicorp/terraform-provider-googleworkspace/issues/471))
 * chrome policy: integer values for 32-bit fields (`TYPE_INT32`, `TYPE_UINT32` and similar) no longer always fail validation.
-* groups settings: `googleworkspace_group_settings` is removed from state when its group no longer exists, instead of failing the refresh.
+* chrome policy: an update validates the new `policies` before resetting the current ones, so an invalid configuration no longer leaves the org unit on inherited settings.
+* groups settings: a refresh removes `googleworkspace_group_settings` from state when its group no longer exists, instead of failing. A 404 right after a create or update, or from the data source, is still an error.
 * docs: `googleworkspace_gmail_send_as_alias` names the correct OAuth scopes ([upstream #346](https://github.com/hashicorp/terraform-provider-googleworkspace/issues/346))
 * provider: fixed sorting of numeric values in list comparisons.
 

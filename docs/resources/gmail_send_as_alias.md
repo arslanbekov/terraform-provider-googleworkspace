@@ -3,12 +3,12 @@
 page_title: "googleworkspace_gmail_send_as_alias Resource - terraform-provider-googleworkspace"
 subcategory: ""
 description: |-
-  Gmail Send As Alias resource in the Terraform Googleworkspace provider. Please ensure the Gmail API is enabled for your workspace and that the user being configured has a Gmail license. Creating, verifying and deleting an alias requires the https://www.googleapis.com/auth/gmail.settings.sharing client scope; reading and updating also accept https://www.googleapis.com/auth/gmail.settings.basic.
+  Gmail Send As Alias resource in the Terraform Googleworkspace provider. Please ensure the Gmail API is enabled for your workspace and that the user being configured has a Gmail license. Managing an alias needs both client scopes: https://www.googleapis.com/auth/gmail.settings.sharing to create, verify and delete it, and https://www.googleapis.com/auth/gmail.settings.basic to read it. Updates accept either.
 ---
 
 # googleworkspace_gmail_send_as_alias (Resource)
 
-Gmail Send As Alias resource in the Terraform Googleworkspace provider. Please ensure the Gmail API is enabled for your workspace and that the user being configured has a Gmail license. Creating, verifying and deleting an alias requires the `https://www.googleapis.com/auth/gmail.settings.sharing` client scope; reading and updating also accept `https://www.googleapis.com/auth/gmail.settings.basic`.
+Gmail Send As Alias resource in the Terraform Googleworkspace provider. Please ensure the Gmail API is enabled for your workspace and that the user being configured has a Gmail license. Managing an alias needs both client scopes: `https://www.googleapis.com/auth/gmail.settings.sharing` to create, verify and delete it, and `https://www.googleapis.com/auth/gmail.settings.basic` to read it. Updates accept either.
 
 ## Example Usage
 

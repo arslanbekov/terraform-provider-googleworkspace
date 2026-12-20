@@ -69,6 +69,17 @@ func resourceChromePolicy() *schema.Resource {
 }
 
 func resourceChromePolicyCreate(ctx context.Context, d *schema.ResourceData, meta any) diag.Diagnostics {
+	diags := validateChromePolicies(ctx, d, meta.(*apiClient))
+	if diags.HasError() {
+		return diags
+	}
+
+	return modifyChromePolicies(ctx, d, meta)
+}
+
+// modifyChromePolicies applies the configured policies to the org unit.
+// Callers must validate the configuration first.
+func modifyChromePolicies(ctx context.Context, d *schema.ResourceData, meta any) diag.Diagnostics {
 	client := meta.(*apiClient)
 
 	chromePolicyService, diags := client.NewChromePolicyService()
@@ -87,11 +98,6 @@ func resourceChromePolicyCreate(ctx context.Context, d *schema.ResourceData, met
 
 	policyTargetKey := &chromepolicy.GoogleChromePolicyVersionsV1PolicyTargetKey{
 		TargetResource: "orgunits/" + orgUnitId,
-	}
-
-	diags = validateChromePolicies(ctx, d, client)
-	if diags.HasError() {
-		return diags
 	}
 
 	policies, diags := expandChromePoliciesValues(d.Get("policies").([]any))
@@ -134,6 +140,13 @@ func resourceChromePolicyCreate(ctx context.Context, d *schema.ResourceData, met
 func resourceChromePolicyUpdate(ctx context.Context, d *schema.ResourceData, meta any) diag.Diagnostics {
 	client := meta.(*apiClient)
 
+	// Validate the new configuration before resetting the current policies:
+	// an invalid configuration must leave the org unit's overrides in place.
+	diags := validateChromePolicies(ctx, d, client)
+	if diags.HasError() {
+		return diags
+	}
+
 	chromePolicyService, diags := client.NewChromePolicyService()
 	if diags.HasError() {
 		return diags
@@ -173,8 +186,7 @@ func resourceChromePolicyUpdate(ctx context.Context, d *schema.ResourceData, met
 		return diag.FromErr(err)
 	}
 
-	// run create
-	diags = resourceChromePolicyCreate(ctx, d, meta)
+	diags = modifyChromePolicies(ctx, d, meta)
 	if diags.HasError() {
 		return diags
 	}
@@ -368,17 +380,15 @@ func validateChromePolicies(ctx context.Context, d *schema.ResourceData, client 
 }
 
 // policySchemaFieldMap maps each field name in a policy schema to its own
-// descriptor. Values must be checked against the descriptor of the field they
-// set, not against every field of the message. The top-level message comes
-// first in MessageType, so the first descriptor seen for a name wins over
-// fields of nested messages with the same name.
+// descriptor, so a value is checked against the field it sets rather than
+// every field of the message. When several messages define the same field
+// name, the last one wins: the provider has always resolved names that way,
+// and the API documents no ordering of MessageType to choose otherwise.
 func policySchemaFieldMap(schemaDef *chromepolicy.GoogleChromePolicyVersionsV1PolicySchema) map[string]*chromepolicy.Proto2FieldDescriptorProto {
 	fields := map[string]*chromepolicy.Proto2FieldDescriptorProto{}
 	for _, messageType := range schemaDef.Definition.MessageType {
 		for _, field := range messageType.Field {
-			if _, seen := fields[field.Name]; !seen {
-				fields[field.Name] = field
-			}
+			fields[field.Name] = field
 		}
 	}
 	return fields

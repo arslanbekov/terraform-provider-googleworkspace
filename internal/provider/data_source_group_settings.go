@@ -29,5 +29,5 @@ func dataSourceGroupSettingsRead(ctx context.Context, d *schema.ResourceData, me
 
 	d.SetId(d.Get("email").(string))
 
-	return resourceGroupSettingsRead(ctx, d, meta)
+	return readGroupSettings(ctx, d, meta, false)
 }
